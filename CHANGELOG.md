@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.38] - 2026-12-02
+
+- Fix: duplicated time-tracking button on tasks containing long HTML markup in Live Preview (#6). Thanks to @alladjex for the report.
+
 ## [0.0.37] - 2026-11-20
 
 ### Added
