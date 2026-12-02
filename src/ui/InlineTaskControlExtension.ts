@@ -104,8 +104,13 @@ function editorFilePath(view: EditorView): string {
 function buildDecorations(view: EditorView, deps: InlineEditorControlDeps): DecorationSet {
 	const builder = new RangeSetBuilder<Decoration>();
 
+	// One line can show up in several visible ranges: CodeMirror splits
+	// them around any replaced stretch of 20+ characters (e.g. inline HTML
+	// rendered by Live Preview). nextPos keeps each line from being
+	// processed, and getting a widget, more than once.
+	let nextPos = 0;
 	for (const { from, to } of view.visibleRanges) {
-		let pos = from;
+		let pos = Math.max(from, nextPos);
 		while (pos <= to) {
 			const line = view.state.doc.lineAt(pos);
 			if (parseCheckboxLine(line.text) !== null) {
@@ -120,6 +125,7 @@ function buildDecorations(view: EditorView, deps: InlineEditorControlDeps): Deco
 				);
 			}
 			pos = line.to + 1;
+			nextPos = pos;
 		}
 	}
 

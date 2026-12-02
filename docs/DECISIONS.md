@@ -2245,3 +2245,19 @@ inside it (any depth) gets that project. Rules and copy come from the
   in the file explorer (CDP drag interception); the notice fires 500 ms
   after the move and Obsidian keeps it ~4 s. It only shows when a moved
   note holds tracked tasks (a `tt-id`) whose effective project changes.
+
+## Duplicated inline control on tasks with HTML (Issue #6, 2 Dec 2026)
+
+- **Cause.** `buildDecorations()` walked `view.visibleRanges` and added one
+  widget per range touching a checkbox line. CodeMirror splits those ranges
+  around replaced stretches of 20 characters or more, which Live Preview
+  creates when it renders inline HTML, so one line was visited twice or
+  more. Length decides, not the tag: `<b>…</b>` at 19 characters gave one
+  button, at 20 two. Present since the first commit. Tasks emoji fields
+  create no split on their own.
+- **Fix.** Remember the first unprocessed position across ranges, so each
+  line is visited once. No HTML detection, so any other cause of a split is
+  covered too.
+- **Verified** in real Obsidian 1.15.1 (isolated instance, throwaway copy
+  of Tester, desktop): HTML cases, Tasks 8.6.0 fields, callouts, a
+  400-task note, play/stop on a task with HTML and a due date.
