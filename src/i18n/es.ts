@@ -287,8 +287,6 @@ export const es: Record<TranslationKey, string> = {
 
 	// 7b. Dashboard (src/ui/DashboardView.ts)
 	"dashboard.title": "Dashboard",
-	"dashboard.last30Days": "Últimos 30 días",
-	"dashboard.periodRange": "{from} – {to}",
 	"dashboard.byProjectHeading": "Por proyecto",
 	"dashboard.byClientHeading": "Por cliente",
 	"dashboard.byDayHeading": "Por día",
@@ -311,10 +309,15 @@ export const es: Record<TranslationKey, string> = {
 		"Inicia un cronómetro en cualquier tarea y su tiempo aparecerá aquí, agrupado por proyecto, cliente, día y tarea.",
 	"dashboard.emptyNeverButton": "Iniciar tracking",
 	"dashboard.emptyNeverNotice": 'Coloca el cursor en el checkbox de una tarea en cualquier nota y ejecuta "Iniciar tracking en la tarea actual".',
-	"dashboard.emptyRecentTitle": "Sin sesiones en los últimos 30 días.",
-	"dashboard.emptyRecentBody":
-		"Tus sesiones anteriores siguen ahí — la última fue el {date}, fuera de esta ventana. Trackea algo y aparecerá aquí.",
-	"dashboard.emptyRecentButton": "Abrir historial",
+
+	// 7c. Month navigation (src/ui/MonthNav.ts), shared by the Dashboard
+	// and the Performance view. {month} comes from the system locale.
+	"month.prev": "Mes anterior",
+	"month.next": "Mes siguiente",
+	"month.emptyPast": "No hay sesiones en {month}.",
+	"month.emptyCurrent": "Aún no hay sesiones este mes.",
+	"month.emptyPrevious": "La sesión anterior fue el {date}.",
+	"month.emptyGo": "Ver {month}",
 
 	// 8. Additional notices (src/main.ts, src/ui/TimeLogView.ts)
 	"notice.noActiveSession": "No hay ninguna sesión de tracking activa.",

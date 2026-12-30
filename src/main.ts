@@ -197,7 +197,6 @@ export default class TaskTimeTrackerPlugin extends Plugin {
 				new DashboardView(leaf, () => this.trackingEngine.getEntries(), this.taskIdentifier, {
 					getProjectForTask: (taskId) => this.projectManager.getProjectForTask(taskId),
 					getClientForTask: (taskId) => this.projectManager.getClientForTask(taskId),
-					openHistory: () => void this.activateLogView(),
 				}),
 		);
 

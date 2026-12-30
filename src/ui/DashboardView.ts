@@ -1,28 +1,29 @@
 // ui/DashboardView.ts
-// Dashboard — read-only panel with totals for a fixed 30-calendar-day
-// window (today + the previous 29), no range selector or filter (see
-// the "Dashboard" brief). Lives in its own tab in the main workspace,
+// Dashboard — read-only panel with the totals of one month, no filters.
+// Opens on the current month, with arrows to the earlier ones (see
+// core/MonthNavigation.ts). Lives in its own tab in the main workspace,
 // never in the Historial's sidepanel.
 
 import { ItemView, Notice, WorkspaceLeaf } from "obsidian";
-import { addDays, startOfDay } from "../core/dates";
+import { startOfDay, startOfMonth } from "../core/dates";
+import { entriesInMonth, lastStartBefore, MonthCursor } from "../core/MonthNavigation";
 import { formatDuration } from "../core/TrackingEngine";
 import { parseCheckboxLine, TaskIdentifier } from "../core/TaskIdentifier";
 import { t } from "../i18n";
 import { Client, Project, TimeEntry } from "../types";
+import { formatMonth, MonthArrow, renderMonthEmpty, renderMonthNav } from "./MonthNav";
 
 export const DASHBOARD_VIEW_TYPE = "task-time-tracker-dashboard-view";
 
-const WINDOW_DAYS = 30;
 // Bucket key of the "No project" / "No client" row.
 const NONE_KEY = "__none__";
 const INITIAL_ROWS = 5;
 const PAGE_SIZE = 50;
+const MONTH_CHECK_MS = 30000;
 
 export interface DashboardViewActions {
 	getProjectForTask(taskId: string): Project | null;
 	getClientForTask(taskId: string): Client | null;
-	openHistory(): void;
 }
 
 interface AggBucket {
@@ -97,6 +98,11 @@ function formatDayLabel(dayStart: number): string {
 }
 
 export class DashboardView extends ItemView {
+	private monthCursor = new MonthCursor();
+	// Month and current month of the last render: the first tells when the
+	// lists go back to their top 5, the second when the calendar moved on.
+	private shownMonth: number | null = null;
+	private renderedCurrentMonth: number | null = null;
 	private dayShown = INITIAL_ROWS;
 	private taskShown = INITIAL_ROWS;
 	// Same guard as TimeLogView.renderToken: render() is async (resolves
@@ -127,6 +133,11 @@ export class DashboardView extends ItemView {
 	}
 
 	async onOpen(): Promise<void> {
+		this.registerInterval(
+			window.setInterval(() => {
+				if (startOfMonth(Date.now()) !== this.renderedCurrentMonth) void this.render();
+			}, MONTH_CHECK_MS),
+		);
 		await this.render();
 	}
 
@@ -136,7 +147,12 @@ export class DashboardView extends ItemView {
 		void this.render();
 	}
 
-	private async render(): Promise<void> {
+	private goToMonth(month: number, focusArrow: MonthArrow): void {
+		this.monthCursor.select(month, Date.now());
+		void this.render(focusArrow);
+	}
+
+	private async render(focusArrow?: MonthArrow): Promise<void> {
 		const token = ++this.renderToken;
 		const container = this.containerEl.children[1];
 		if (!container) return;
@@ -144,11 +160,22 @@ export class DashboardView extends ItemView {
 
 		const allEntries = this.getEntries().filter((entry) => entry.end !== null);
 
+		const now = Date.now();
+		const position = this.monthCursor.resolve(allEntries, now);
+		const { month } = position;
+		this.renderedCurrentMonth = position.current;
+		if (month !== this.shownMonth) {
+			this.shownMonth = month;
+			this.dayShown = INITIAL_ROWS;
+			this.taskShown = INITIAL_ROWS;
+		}
+
 		const header = container.createDiv({ cls: "task-time-tracker-dashboard-header" });
-		const titleRow = header.createDiv({ cls: "task-time-tracker-dashboard-title-row" });
+		const heading = header.createDiv();
+		const titleRow = heading.createDiv({ cls: "task-time-tracker-dashboard-title-row" });
 		titleRow.createEl("h1", { text: t("dashboard.title") });
 		const totalEl = titleRow.createSpan({ cls: "task-time-tracker-dashboard-total" });
-		const metaEl = header.createSpan({ cls: "task-time-tracker-dashboard-meta" });
+		const metaEl = heading.createDiv({ cls: "task-time-tracker-dashboard-meta" });
 
 		if (allEntries.length === 0) {
 			totalEl.setText(formatDuration(0));
@@ -157,24 +184,24 @@ export class DashboardView extends ItemView {
 			return;
 		}
 
-		const now = Date.now();
-		const windowStart = addDays(startOfDay(now), -(WINDOW_DAYS - 1));
-		const windowEnd = addDays(startOfDay(now), 1);
-		const windowEntries = allEntries.filter((entry) => entry.start >= windowStart && entry.start < windowEnd);
-		const totalMs = windowEntries.reduce((sum, entry) => sum + ((entry.end as number) - entry.start), 0);
-		totalEl.setText(formatDuration(totalMs));
-		metaEl.setText(this.formatMeta(windowEntries.length));
+		renderMonthNav(header, position, (target, arrow) => this.goToMonth(target, arrow), focusArrow);
 
-		if (windowEntries.length === 0) {
-			const lastEntry = allEntries.reduce((latest, entry) => (entry.start > latest.start ? entry : latest));
-			this.renderNoRecentEmpty(container, lastEntry.start);
+		const monthEntries = entriesInMonth(allEntries, month);
+		const totalMs = monthEntries.reduce((sum, entry) => sum + ((entry.end as number) - entry.start), 0);
+		totalEl.setText(formatDuration(totalMs));
+		metaEl.setText(this.formatMeta(monthEntries.length));
+
+		if (monthEntries.length === 0) {
+			const title =
+				month === position.current ? t("month.emptyCurrent") : t("month.emptyPast", { month: formatMonth(month) });
+			renderMonthEmpty(container, title, lastStartBefore(allEntries, month), (target) => this.goToMonth(target, "prev"));
 			return;
 		}
 
 		this.renderSimpleBlock(
 			container,
 			t("dashboard.byProjectHeading"),
-			aggregateByKey(windowEntries, (entry) => {
+			aggregateByKey(monthEntries, (entry) => {
 				const project = this.actions.getProjectForTask(entry.taskId);
 				return project
 					? { key: project.id, label: project.name }
@@ -187,7 +214,7 @@ export class DashboardView extends ItemView {
 		this.renderSimpleBlock(
 			container,
 			t("dashboard.byClientHeading"),
-			aggregateByKey(windowEntries, (entry) => {
+			aggregateByKey(monthEntries, (entry) => {
 				// The task's own client (independent of its project), keyed
 				// by id so a renamed client stays one row.
 				const client = this.actions.getClientForTask(entry.taskId);
@@ -199,41 +226,24 @@ export class DashboardView extends ItemView {
 			t("dashboard.client.plural"),
 		);
 
-		this.renderDayBlock(container, aggregateByDay(windowEntries));
+		this.renderDayBlock(container, aggregateByDay(monthEntries));
 
 		// By task: if the source note no longer exists, the block still
 		// shows the task's name (taskText, the immutable snapshot saved
 		// on every TimeEntry, see types.ts) in italics, instead of the
 		// generic "Task not found" (that text is only used in
 		// TimeLogView.ts).
-		const taskLabels = await this.resolveTaskLabels(windowEntries);
+		const taskLabels = await this.resolveTaskLabels(monthEntries);
 		if (token !== this.renderToken) return;
-		const taskBuckets = aggregateByKey(windowEntries, (entry) => {
+		const taskBuckets = aggregateByKey(monthEntries, (entry) => {
 			const resolved = taskLabels.get(entry.taskId);
 			return { key: entry.taskId, label: resolved?.label ?? entry.taskText, italic: !resolved };
 		});
 		this.renderTaskBlock(container, taskBuckets);
 	}
 
-	// "Last 30 days · 3 Oct – 1 Nov · 14 sessions": the window is always the
-	// 30 days up to today, whatever range the History panel shows, so its
-	// first and last day are spelled out. Dates follow the OS locale, like
-	// the rest of the plugin's dates; the year only appears when the window
-	// spans two years.
 	private formatMeta(count: number): string {
-		const sessionWord = count === 1 ? t("log.session.singular") : t("log.session.plural");
-		const today = startOfDay(Date.now());
-		const first = new Date(addDays(today, -(WINDOW_DAYS - 1)));
-		const last = new Date(today);
-		const options: Intl.DateTimeFormatOptions =
-			first.getFullYear() === last.getFullYear()
-				? { day: "numeric", month: "short" }
-				: { day: "numeric", month: "short", year: "numeric" };
-		const range = t("dashboard.periodRange", {
-			from: first.toLocaleDateString(undefined, options),
-			to: last.toLocaleDateString(undefined, options),
-		});
-		return `${t("dashboard.last30Days")} · ${range} · ${count} ${sessionWord}`;
+		return `${count} ${count === 1 ? t("log.session.singular") : t("log.session.plural")}`;
 	}
 
 	// The note may have been deleted without the task ceasing to exist
@@ -360,21 +370,5 @@ export class DashboardView extends ItemView {
 		wrap.createEl("p", { cls: "task-time-tracker-dashboard-empty-body", text: t("dashboard.emptyNeverBody") });
 		const button = wrap.createEl("button", { text: t("dashboard.emptyNeverButton") });
 		button.addEventListener("click", () => new Notice(t("dashboard.emptyNeverNotice")));
-	}
-
-	private renderNoRecentEmpty(container: Element, lastSessionStart: number): void {
-		const wrap = container.createDiv({ cls: "task-time-tracker-dashboard-empty" });
-		wrap.createEl("p", { cls: "task-time-tracker-dashboard-empty-title", text: t("dashboard.emptyRecentTitle") });
-		const dateLabel = new Date(lastSessionStart).toLocaleDateString(undefined, {
-			month: "short",
-			day: "numeric",
-			year: "numeric",
-		});
-		wrap.createEl("p", {
-			cls: "task-time-tracker-dashboard-empty-body",
-			text: t("dashboard.emptyRecentBody", { date: dateLabel }),
-		});
-		const button = wrap.createEl("button", { text: t("dashboard.emptyRecentButton") });
-		button.addEventListener("click", () => this.actions.openHistory());
 	}
 }

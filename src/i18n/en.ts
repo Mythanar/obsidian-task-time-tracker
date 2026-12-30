@@ -289,13 +289,10 @@ export const en = {
 	"log.resultsEmptyJoiner": "and",
 	"log.resultsFilterRemoveButton": "Remove filters",
 
-	// 7b. Dashboard (src/ui/DashboardView.ts) — fixed 30-calendar-day
-	// window (today + the previous 29), no range selector (see the
-	// "Dashboard" brief). "·" and "longest first" carry no separate unit
-	// to translate, same criterion as the rest of the glossary.
+	// 7b. Dashboard (src/ui/DashboardView.ts). "·" and "longest first"
+	// carry no separate unit to translate, same criterion as the rest of
+	// the glossary.
 	"dashboard.title": "Dashboard",
-	"dashboard.last30Days": "Last 30 days",
-	"dashboard.periodRange": "{from} – {to}",
 	"dashboard.byProjectHeading": "By project",
 	"dashboard.byClientHeading": "By client",
 	"dashboard.byDayHeading": "By day",
@@ -317,10 +314,15 @@ export const en = {
 	"dashboard.emptyNeverBody": "Start a timer on any task and its time will show up here, grouped by project, client, day and task.",
 	"dashboard.emptyNeverButton": "Start tracking",
 	"dashboard.emptyNeverNotice": 'Place your cursor on a task checkbox in any note, then run "Start tracking on current task".',
-	"dashboard.emptyRecentTitle": "No sessions in the last 30 days.",
-	"dashboard.emptyRecentBody":
-		"Your earlier sessions are still there — the last one was on {date}, outside this window. Track something and it will appear here.",
-	"dashboard.emptyRecentButton": "Open history",
+
+	// 7c. Month navigation (src/ui/MonthNav.ts), shared by the Dashboard
+	// and the Performance view. {month} comes from the system locale.
+	"month.prev": "Previous month",
+	"month.next": "Next month",
+	"month.emptyPast": "No sessions in {month}.",
+	"month.emptyCurrent": "No sessions this month yet.",
+	"month.emptyPrevious": "The previous session was on {date}.",
+	"month.emptyGo": "View {month}",
 
 	// 8. Additional notices (src/main.ts, src/ui/TimeLogView.ts)
 	"notice.noActiveSession": "No active tracking session.",

@@ -2901,15 +2901,58 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 	color: var(--text-normal);
 }
 
-/* Dashboard (src/ui/DashboardView.ts) — fixed 30-day window, no range
-   picker. Lives in a workspace tab, with Obsidian's default view-content
-   padding (no extra padding added on the root container). */
+/* Month stepper (src/ui/MonthNav.ts), shared by the Dashboard and the
+   Performance view. 44px arrow cells: comfortable touch target. */
+.task-time-tracker-month-nav {
+	display: grid;
+	grid-template-columns: 44px minmax(148px, auto) 44px;
+	align-items: stretch;
+	height: 44px;
+	box-sizing: border-box;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	overflow: hidden;
+}
+
+.task-time-tracker-month-nav .task-time-tracker-month-nav-btn {
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	border-radius: 0;
+	cursor: pointer;
+}
+
+.task-time-tracker-month-nav .task-time-tracker-month-nav-btn:disabled {
+	background-color: transparent;
+	opacity: 0.35;
+	cursor: default;
+}
+
+/* Inset: the stepper clips anything drawn outside it. */
+.task-time-tracker-month-nav .task-time-tracker-month-nav-btn:focus-visible {
+	box-shadow: inset 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.task-time-tracker-month-nav-label {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 0.75em;
+	border: solid var(--background-modifier-border);
+	border-width: 0 1px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+/* Dashboard (src/ui/DashboardView.ts). Lives in a workspace tab, with
+   Obsidian's default view-content padding (no extra padding added on the
+   root container). */
 .task-time-tracker-dashboard-header {
 	display: flex;
-	align-items: flex-end;
+	align-items: center;
 	justify-content: space-between;
 	flex-wrap: wrap;
-	gap: 0.35em 1em;
+	gap: 0.75em 1em;
 	margin-bottom: 1.5em;
 }
 
@@ -2936,7 +2979,6 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 .task-time-tracker-dashboard-meta {
 	font-size: 0.8em;
 	color: var(--text-muted);
-	padding-bottom: 0.3em;
 }
 
 .task-time-tracker-dashboard-block {
