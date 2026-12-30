@@ -6,6 +6,8 @@ Like the [Dashboard](dashboard.md), it opens on the current month, with arrows t
 
 **Today is never included.** An unfinished day would drag your averages down, so today shows up tomorrow. A day with a session still running is also left out until that session ends.
 
+<img src="images/performance-39.png" alt="Performance view for one month, with a day unfolded to show its gaps" width="515" style="border-radius:12px;margin:2rem 0;">
+
 ## At a glance
 
 - **Average per day** — total time divided by the days that have sessions. Days off don't count.

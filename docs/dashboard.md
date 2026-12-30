@@ -14,7 +14,7 @@ Four blocks share the same row format as the rest of the plugin (name + total ti
 
 Day and task blocks show the top 5 by default, with a "Show all" link loading 50 more at a time. There's no range picker or extra filters, since the four blocks already break the same data down by project, client, day, and task.
 
-<img src="images/dashboard-35.png" alt="Dashboard panel" width="515" style="border-radius:12px;margin:2rem 0;">
+<img src="images/dashboard-39.png" alt="Dashboard panel" width="515" style="border-radius:12px;margin:2rem 0;">
 
 ---
 
