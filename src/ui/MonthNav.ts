@@ -55,12 +55,12 @@ export function renderMonthEmpty(
 	lastStart: number | null,
 	onSelect: (month: number) => void,
 ): void {
-	const wrap = container.createDiv({ cls: "task-time-tracker-dashboard-empty" });
-	wrap.createEl("p", { cls: "task-time-tracker-dashboard-empty-title", text: title });
+	const wrap = container.createDiv({ cls: "task-time-tracker-report-empty" });
+	wrap.createEl("p", { cls: "task-time-tracker-report-empty-title", text: title });
 	if (lastStart === null) return;
 
 	const date = new Date(lastStart).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-	wrap.createEl("p", { cls: "task-time-tracker-dashboard-empty-body", text: t("month.emptyPrevious", { date }) });
+	wrap.createEl("p", { cls: "task-time-tracker-report-empty-body", text: t("month.emptyPrevious", { date }) });
 	const month = startOfMonth(lastStart);
 	const button = wrap.createEl("button", { text: t("month.emptyGo", { month: formatMonth(month) }) });
 	button.addEventListener("click", () => onSelect(month));

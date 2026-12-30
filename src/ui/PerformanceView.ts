@@ -13,8 +13,8 @@ import { TaskIdentifier } from "../core/TaskIdentifier";
 import { formatDuration } from "../core/TrackingEngine";
 import { t } from "../i18n";
 import { TimeEntry } from "../types";
-import { formatMonth, MonthArrow, renderMonthEmpty, renderMonthNav } from "./MonthNav";
-import { renderNeverTrackedEmpty, resolveTaskLabels } from "./reportShared";
+import { formatMonth, MonthArrow, renderMonthEmpty } from "./MonthNav";
+import { createReportRoot, renderNeverTrackedEmpty, renderReportHeader, resolveTaskLabels } from "./reportShared";
 import { getDaySpan } from "./sessionEdit";
 
 export const PERFORMANCE_VIEW_TYPE = "task-time-tracker-performance-view";
@@ -97,8 +97,7 @@ export class PerformanceView extends ItemView {
 		const token = ++this.renderToken;
 		const content = this.containerEl.children[1];
 		if (!content) return;
-		content.empty();
-		const container = content.createDiv({ cls: "task-time-tracker-performance" });
+		const root = createReportRoot(content);
 
 		const now = Date.now();
 		this.renderedToday = startOfDay(now);
@@ -109,29 +108,32 @@ export class PerformanceView extends ItemView {
 		const isCurrent = month === position.current;
 		const stats = computeMonthStats(allEntries, month, now);
 
-		const header = container.createDiv({ cls: "task-time-tracker-dashboard-header" });
-		const heading = header.createDiv();
-		heading.createDiv({ cls: "task-time-tracker-dashboard-title-row" }).createEl("h1", { text: t("performance.title") });
 		const meta = [
 			plural(stats.days.length, t("log.day.singular"), t("log.day.plural")),
 			plural(stats.sessionCount, t("log.session.singular"), t("log.session.plural")),
 		];
 		if (isCurrent && stats.days.length > 0) meta.push(t("performance.untilYesterday"));
-		heading.createDiv({ cls: "task-time-tracker-dashboard-meta", text: meta.join(" · ") });
+		renderReportHeader(root, {
+			title: t("performance.title"),
+			meta: meta.join(" · "),
+			nav:
+				allEntries.length > 0
+					? { position, onSelect: (target, arrow) => this.goToMonth(target, arrow), focusArrow }
+					: undefined,
+		});
 
 		if (allEntries.length === 0) {
-			renderNeverTrackedEmpty(container, t("performance.emptyNeverBody"));
+			renderNeverTrackedEmpty(root, t("performance.emptyNeverBody"));
 			return;
 		}
-
-		renderMonthNav(header, position, (target, arrow) => this.goToMonth(target, arrow), focusArrow);
 
 		if (stats.days.length === 0) {
 			const title = isCurrent ? t("performance.emptyCurrent") : t("month.emptyPast", { month: formatMonth(month) });
-			renderMonthEmpty(container, title, lastStartBefore(finished, month), (target) => this.goToMonth(target, "prev"));
+			renderMonthEmpty(root, title, lastStartBefore(finished, month), (target) => this.goToMonth(target, "prev"));
 			return;
 		}
 
+		const container = root.createDiv({ cls: "task-time-tracker-performance" });
 		this.renderAverages(container, stats);
 		const taskNames = this.renderHighlights(container, stats, entriesInMonth(finished, month));
 		this.renderDays(container, stats.days);

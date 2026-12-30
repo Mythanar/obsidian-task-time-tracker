@@ -2940,47 +2940,96 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 	padding: 0 0.75em;
 	border: solid var(--background-modifier-border);
 	border-width: 0 1px;
+	font-size: var(--font-ui-small);
 	font-weight: 500;
 	white-space: nowrap;
 }
 
-/* Dashboard (src/ui/DashboardView.ts). Lives in a workspace tab, with
-   Obsidian's default view-content padding (no extra padding added on the
-   root container). */
-.task-time-tracker-dashboard-header {
+/* Frame shared by the Dashboard and the Performance view (see
+   src/ui/reportShared.ts). Sizes start from --font-ui-small, never from
+   the inherited font size: each view sets its own for its content, and
+   the frame must not change with it.
+   Laid out by its own width, not the window's: a view can be moved to a
+   sidebar. Both switch to the narrow layout below 700px. */
+.task-time-tracker-report {
+	container: tt-report / inline-size;
+	max-width: 848px;
+	margin: 0 auto;
+}
+
+.task-time-tracker-report-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: 0.75em 1em;
-	margin-bottom: 1.5em;
+	gap: calc(var(--font-ui-small) * 0.75) var(--font-ui-small);
+	margin-bottom: calc(var(--font-ui-small) * 1.5);
 }
 
-.task-time-tracker-dashboard-header h1 {
+.task-time-tracker-report-title-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 0.6em;
+}
+
+/* Base for the h1, whose theme size is relative to its parent. */
+.task-time-tracker-report-title {
+	font-size: var(--font-ui-small);
+}
+
+.task-time-tracker-report-title h1 {
 	margin: 0;
 }
 
-.task-time-tracker-dashboard-title-row {
-	display: flex;
-	align-items: baseline;
-	gap: 0.6em;
-}
-
-/* Only total shown in this view — the four blocks below no longer each
-   repeat it in their own header. Same HH:MM:SS format as formatDuration()
-   elsewhere. */
-.task-time-tracker-dashboard-total {
+/* Only total shown in the Dashboard — the four blocks below don't repeat
+   it in their own header. Same HH:MM:SS format as formatDuration()
+   elsewhere. line-height: the total must not make the header taller than
+   the one without it. */
+.task-time-tracker-report-total {
 	font-family: var(--font-monospace);
 	font-size: 1.5em;
 	font-weight: 600;
+	line-height: 1;
 	color: var(--text-normal);
 }
 
-.task-time-tracker-dashboard-meta {
-	font-size: 0.8em;
+.task-time-tracker-report-meta {
+	font-size: calc(var(--font-ui-small) * 0.8);
 	color: var(--text-muted);
 }
 
+@container tt-report (max-width: 699px) {
+	.task-time-tracker-report-header {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+.task-time-tracker-report-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.75em;
+	padding: 3em 1.5em;
+	border: 1px dashed var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	text-align: center;
+	font-size: var(--font-ui-small);
+}
+
+.task-time-tracker-report-empty-title {
+	margin: 0;
+	color: var(--text-normal);
+}
+
+.task-time-tracker-report-empty-body {
+	margin: 0;
+	max-width: 380px;
+	font-size: 0.85em;
+	color: var(--text-muted);
+}
+
+/* Dashboard blocks (src/ui/DashboardView.ts). */
 .task-time-tracker-dashboard-block {
 	margin-bottom: 1.75em;
 }
@@ -3077,36 +3126,9 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 	color: var(--text-muted);
 }
 
-.task-time-tracker-dashboard-empty {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 0.75em;
-	padding: 3em 1.5em;
-	border: 1px dashed var(--background-modifier-border);
-	border-radius: var(--radius-m);
-	text-align: center;
-}
-
-.task-time-tracker-dashboard-empty-title {
-	margin: 0;
-	color: var(--text-normal);
-}
-
-.task-time-tracker-dashboard-empty-body {
-	margin: 0;
-	max-width: 380px;
-	font-size: 0.85em;
-	color: var(--text-muted);
-}
-
-/* Performance (src/ui/PerformanceView.ts). Reuses the Dashboard's header
-   and empty state. Laid out by its own width, not the window's: it can be
-   moved to a sidebar. */
+/* Performance content (src/ui/PerformanceView.ts), below the shared
+   header. */
 .task-time-tracker-performance {
-	container: tt-performance / inline-size;
-	max-width: 848px;
-	margin: 0 auto;
 	font-size: var(--font-ui-small);
 	font-variant-numeric: tabular-nums;
 }
@@ -3300,7 +3322,7 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 
 /* Two lines per day. Below this width the wide columns leave no room for
    the "above your average" mark. */
-@container tt-performance (max-width: 699px) {
+@container tt-report (max-width: 699px) {
 	.task-time-tracker-performance-columns {
 		row-gap: 2px;
 		grid-template-columns: 16px auto minmax(0, 1fr) auto;
@@ -3314,7 +3336,7 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 	}
 }
 
-@container tt-performance (max-width: 560px) {
+@container tt-report (max-width: 560px) {
 	.task-time-tracker-performance-cards {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -3322,7 +3344,7 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 
 /* Text dropped by one of the two layouts: hidden from sight only, so a
    screen reader always gets the whole row. */
-@container tt-performance (min-width: 700px) {
+@container tt-report (min-width: 700px) {
 	.task-time-tracker-performance-columns .is-narrow-only {
 		position: absolute;
 		width: 1px;
@@ -3333,7 +3355,7 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 	}
 }
 
-@container tt-performance (max-width: 699px) {
+@container tt-report (max-width: 699px) {
 	.task-time-tracker-performance-columns .is-wide-only {
 		position: absolute;
 		width: 1px;

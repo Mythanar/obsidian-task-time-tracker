@@ -11,8 +11,8 @@ import { formatDuration } from "../core/TrackingEngine";
 import { TaskIdentifier } from "../core/TaskIdentifier";
 import { t } from "../i18n";
 import { Client, Project, TimeEntry } from "../types";
-import { formatMonth, MonthArrow, renderMonthEmpty, renderMonthNav } from "./MonthNav";
-import { renderNeverTrackedEmpty, resolveTaskLabels } from "./reportShared";
+import { formatMonth, MonthArrow, renderMonthEmpty } from "./MonthNav";
+import { createReportRoot, renderNeverTrackedEmpty, renderReportHeader, resolveTaskLabels } from "./reportShared";
 
 export const DASHBOARD_VIEW_TYPE = "task-time-tracker-dashboard-view";
 
@@ -155,9 +155,9 @@ export class DashboardView extends ItemView {
 
 	private async render(focusArrow?: MonthArrow): Promise<void> {
 		const token = ++this.renderToken;
-		const container = this.containerEl.children[1];
-		if (!container) return;
-		container.empty();
+		const content = this.containerEl.children[1];
+		if (!content) return;
+		const container = createReportRoot(content);
 
 		const allEntries = this.getEntries().filter((entry) => entry.end !== null);
 
@@ -171,26 +171,22 @@ export class DashboardView extends ItemView {
 			this.taskShown = INITIAL_ROWS;
 		}
 
-		const header = container.createDiv({ cls: "task-time-tracker-dashboard-header" });
-		const heading = header.createDiv();
-		const titleRow = heading.createDiv({ cls: "task-time-tracker-dashboard-title-row" });
-		titleRow.createEl("h1", { text: t("dashboard.title") });
-		const totalEl = titleRow.createSpan({ cls: "task-time-tracker-dashboard-total" });
-		const metaEl = heading.createDiv({ cls: "task-time-tracker-dashboard-meta" });
+		const monthEntries = entriesInMonth(allEntries, month);
+		const totalMs = monthEntries.reduce((sum, entry) => sum + ((entry.end as number) - entry.start), 0);
+		renderReportHeader(container, {
+			title: t("dashboard.title"),
+			total: formatDuration(totalMs),
+			meta: this.formatMeta(monthEntries.length),
+			nav:
+				allEntries.length > 0
+					? { position, onSelect: (target, arrow) => this.goToMonth(target, arrow), focusArrow }
+					: undefined,
+		});
 
 		if (allEntries.length === 0) {
-			totalEl.setText(formatDuration(0));
-			metaEl.setText(this.formatMeta(0));
 			renderNeverTrackedEmpty(container, t("dashboard.emptyNeverBody"));
 			return;
 		}
-
-		renderMonthNav(header, position, (target, arrow) => this.goToMonth(target, arrow), focusArrow);
-
-		const monthEntries = entriesInMonth(allEntries, month);
-		const totalMs = monthEntries.reduce((sum, entry) => sum + ((entry.end as number) - entry.start), 0);
-		totalEl.setText(formatDuration(totalMs));
-		metaEl.setText(this.formatMeta(monthEntries.length));
 
 		if (monthEntries.length === 0) {
 			const title =
