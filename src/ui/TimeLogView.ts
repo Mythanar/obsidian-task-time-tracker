@@ -19,7 +19,7 @@ import {
 	ResolvedTask,
 	TaskIdentifier,
 } from "../core/TaskIdentifier";
-import { t } from "../i18n";
+import { dates, t } from "../i18n";
 import { Client, DeleteTaskResult, EntryUpdateResult, Project, TimeEntry } from "../types";
 import { ListKind, TaskProjectInfo } from "../core/ProjectManager";
 import { openDatePickerPopover, reanchorDatePickerPopover } from "./DatePickerPopover";
@@ -73,33 +73,16 @@ function isSameLocalDay(ms: number, dayStartMs: number): boolean {
 	return startOfDay(ms) === dayStartMs;
 }
 
-// Short date format for the Resultados empty state ("17 y 23 ago"): day
-// + abbreviated month, resolved via Intl to follow Obsidian's language.
-function formatShortDate(ms: number): string {
-	return new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-}
-
-// Date filter chip: "4 oct" for a lone day, "1–15 sept" / "28 ago – 3
-// sept" for a range. formatRange (not two formatShortDate joined by
+// Date filter chip: "4 oct" for a lone day, "1 – 15 sept" / "28 ago – 3
+// sept" for a range. dates.range (not two short dates joined by
 // hand) so each language puts day/month and the shared parts in its own
 // order ("Sep 1 – 15" in English). The year is only shown when the range
 // isn't entirely in the current year.
 function formatDateChip(startMs: number, endMs: number): string {
 	const currentYear = new Date().getFullYear();
 	const showYear = new Date(startMs).getFullYear() !== currentYear || new Date(endMs).getFullYear() !== currentYear;
-	const format = new Intl.DateTimeFormat(undefined, {
-		day: "numeric",
-		month: "short",
-		...(showYear ? { year: "numeric" } : {}),
-	});
-	return startMs === endMs ? format.format(startMs) : format.formatRange(startMs, endMs);
-}
-
-// "Since" label in Resultados without a date range: the day of the first
-// session, "3 mar 2025" / "Mar 3, 2025" — the header's date format
-// (formatRangeLabel) without the weekday, always with the year.
-function formatSinceDate(ms: number): string {
-	return new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+	if (startMs !== endMs) return dates.range(startMs, endMs, showYear);
+	return showYear ? dates.shortWithYear(startMs) : dates.short(startMs);
 }
 
 // Resultados page size, in cards (one task on one day), not days (see
@@ -1470,7 +1453,7 @@ export class TimeLogView extends ItemView {
 		for (const chip of chips) this.renderChip(row, chip);
 		if (firstStart !== null) {
 			row.createSpan({
-				text: t("log.resultsSince", { date: formatSinceDate(firstStart) }),
+				text: t("log.resultsSince", { date: dates.shortWithYear(firstStart) }),
 				cls: "task-time-tracker-log-results-since",
 			});
 		}
@@ -1663,17 +1646,12 @@ export class TimeLogView extends ItemView {
 	// capitalize "ago").
 	private formatRangeLabel(): string {
 		if (this.viewMode === "day") {
-			const label = new Date(this.anchorDate).toLocaleDateString(undefined, {
-				weekday: "short",
-				day: "numeric",
-				month: "short",
-				year: "numeric",
-			});
+			const label = dates.weekdayShortWithYear(this.anchorDate);
 			return label.charAt(0).toUpperCase() + label.slice(1);
 		}
 		const weekStart = startOfWeek(this.anchorDate);
 		const weekEnd = addDays(weekStart, 6);
-		return `${new Date(weekStart).toLocaleDateString()} – ${new Date(weekEnd).toLocaleDateString()}`;
+		return `${dates.numeric(weekStart)} – ${dates.numeric(weekEnd)}`;
 	}
 
 	// Same criterion as formatRangeLabel() (see docs/DECISIONS.md for why
@@ -1681,7 +1659,7 @@ export class TimeLogView extends ItemView {
 	// day/month name in lowercase (es locale), only the first letter is
 	// capitalized by hand.
 	private formatDayHeading(dayStart: number): string {
-		const label = new Date(dayStart).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+		const label = dates.heading(dayStart);
 		return label.charAt(0).toUpperCase() + label.slice(1);
 	}
 
@@ -2062,14 +2040,9 @@ export class TimeLogView extends ItemView {
 							: "log.searchEmpty.text";
 			textEl.setText(t(key, { query: this.searchFilter.query, project }));
 		} else if (rangeStart !== null && rangeEnd !== null) {
-			const sameMonth =
-				new Date(rangeStart).getMonth() === new Date(rangeEnd).getMonth() &&
-				new Date(rangeStart).getFullYear() === new Date(rangeEnd).getFullYear();
-			const startLabel = sameMonth ? String(new Date(rangeStart).getDate()) : formatShortDate(rangeStart);
-			const endLabel = formatShortDate(rangeEnd);
 			textEl.createSpan({ text: `${t("log.resultsEmptyPrefix")} ` });
 			textEl.createSpan({
-				text: `${startLabel} ${t("log.resultsEmptyJoiner")} ${endLabel}`,
+				text: dates.joined(rangeStart, rangeEnd, t("log.resultsEmptyJoiner")),
 				cls: "task-time-tracker-log-results-empty-range",
 			});
 		} else {

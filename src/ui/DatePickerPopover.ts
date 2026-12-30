@@ -24,7 +24,7 @@
 
 import { setIcon } from "obsidian";
 import { addDays, addMonths, startOfDay, startOfMonth, startOfWeek } from "../core/dates";
-import { t } from "../i18n";
+import { dates, t } from "../i18n";
 import { positionPopover } from "./positionPopover";
 
 export interface DatePickerPopoverOptions {
@@ -55,31 +55,22 @@ function isoWeekNumber(weekStartMonday: number): number {
 	return Math.ceil(dayOfYear / 7);
 }
 
-function formatShortDate(ms: number): string {
-	return new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-}
-
 // Footer label: same criterion as the reference design's label() (Date
 // Filter.dc.html) — a lone day ("12 ago"), a full week ("Semana 34 · 12
 // ago – 18 ago"), a range within the same month ("12 – 18 ago"), or one
 // crossing months ("12 ago – 18 sep").
 function formatSelectionLabel(start: number, end: number): string {
-	if (start === end) return formatShortDate(start);
+	if (start === end) return dates.short(start);
 
 	if (start === startOfWeek(start) && end === addDays(start, 6)) {
 		return t("log.datePickerWeekLabel", {
 			week: String(isoWeekNumber(start)),
-			start: formatShortDate(start),
-			end: formatShortDate(end),
+			start: dates.short(start),
+			end: dates.short(end),
 		});
 	}
 
-	const a = new Date(start);
-	const b = new Date(end);
-	if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) {
-		return `${a.getDate()} – ${formatShortDate(end)}`;
-	}
-	return `${formatShortDate(start)} – ${formatShortDate(end)}`;
+	return dates.joined(start, end, "–");
 }
 
 // At most one popover of this component open at a time (same criterion
@@ -156,7 +147,7 @@ export function openDatePickerPopover(options: DatePickerPopoverOptions): void {
 	weekdayHeaderEl.createDiv({ cls: "task-time-tracker-datepicker-cell task-time-tracker-datepicker-weekcol-header" });
 	const firstMondayOfWeekRow = startOfWeek(displayMonth);
 	for (let i = 0; i < 7; i++) {
-		const label = new Date(addDays(firstMondayOfWeekRow, i)).toLocaleDateString(undefined, { weekday: "short" });
+		const label = dates.weekday(addDays(firstMondayOfWeekRow, i));
 		weekdayHeaderEl.createDiv({ text: label, cls: "task-time-tracker-datepicker-cell task-time-tracker-datepicker-weekday" });
 	}
 
@@ -207,7 +198,7 @@ export function openDatePickerPopover(options: DatePickerPopoverOptions): void {
 	}
 
 	function renderGrid(): void {
-		const label = new Date(displayMonth).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+		const label = dates.month(displayMonth);
 		monthLabelEl.setText(label.charAt(0).toUpperCase() + label.slice(1));
 
 		gridEl.empty();

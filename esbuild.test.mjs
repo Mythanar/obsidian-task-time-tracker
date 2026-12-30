@@ -17,10 +17,16 @@ if (entryPoints.length === 0) {
 	process.exit(1);
 }
 
+// Not a test itself: run by Languages.test.ts in child processes.
+entryPoints.push('tests/fixtures/languages.ts');
+
 await esbuild.build({
 	entryPoints,
+	outbase: 'tests',
 	bundle: true,
-	external: ['obsidian', ...builtinModules],
+	external: builtinModules,
+	// The real package has no code, only types (see the stub).
+	alias: { obsidian: './tests/stubs/obsidian.ts' },
 	format: 'esm',
 	platform: 'node',
 	target: 'node20',

@@ -676,7 +676,8 @@ una entrada aquí.
   quedan dependiendo del idioma/región del sistema operativo, no del
   idioma configurado en Obsidian — inconsistencia latente ya conocida
   y aceptada explícitamente, no se fuerza el locale detectado en estas
-  llamadas.
+  llamadas. (Reversed on 30 Dec 2026: see "Dates follow the plugin's
+  language".)
 - **Barrido completo de `Notice()` antes de implementar.** Se revisó
   `src/` entero (no solo los ficheros con pantallas obvias) buscando
   `new Notice(...)` sin traducir; aparecieron 8 mensajes adicionales
@@ -2293,3 +2294,32 @@ inside it (any depth) gets that project. Rules and copy come from the
   phone): below 380px the second line of each day uses `--font-ui-smaller`, so
   "12:04 PM – 12:10 AM +1" and the untracked time fit. 64px of bottom padding
   keep the last rows clear of Obsidian's floating bar.
+
+## Dates follow the plugin's language (30 Dec 2026)
+
+- **Reverses the Phase 6 decision** ("Fechas del Historial: sin cambio de
+  código"), which left dates on the OS locale. With whole sentences around
+  them, the mix showed: "Last session: vie, 6 nov".
+- **One module** (`i18n/dates.ts`) formats every date, time and percentage on
+  screen; a test fails if anything else calls `toLocale*String` or `Intl`.
+  It takes the language and the system locale as parameters and doesn't
+  import `obsidian`, so any pair can be tested.
+- **Language:** `es` for Spanish, English otherwise. Spanish is always day
+  first, also on an American system.
+- **Order in English:** `en-US` only if the system writes the month before the
+  day and the year last; `en-GB` otherwise. Year-first systems (Japanese,
+  Chinese, Korean, Hungarian) have no match in English, so they get the
+  default. Numeric dates follow the same rule.
+- **Still from the system:** the 12- or 24-hour clock (its marker is
+  translated: "a. m."). Unchanged: weeks start on Monday, the typed date and
+  time fields, the export dialog's native date inputs (Chromium draws them in
+  the system's language) and the exported files. `Languages.test.ts` pins the
+  three CSV formats, name and content, to what they were before this change.
+- **Known limit:** only the locale the system reports counts. A European with
+  an American system sees the American order, as before.
+- **No formatter is cached:** it would keep the time zone it was created in.
+- **Ranges** in the date picker and the empty Results text were built by hand,
+  day first: "6 – Nov 12" in American order. Both use `dates.joined()` now.
+- **Phones:** "12:04 p. m. – 12:10 a. m. +1" is wider than with AM/PM. Below
+  380px each day of the Performance view gets slightly less side padding and
+  tighter spaces in its time range, to stay on two lines at 360px.

@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **The Dashboard now goes by month instead of the last 30 days.** It opens on the current month, so its totals start from zero on the 1st; use the arrows for earlier months. A month with no sessions offers a button to the closest earlier one that has them.
+- **Dates now follow the plugin's language, not your system's.** With Obsidian in Spanish they're in Spanish; in any other language, in English, like the rest of the plugin. In English, the month goes first only if your system writes it that way ("Nov 6, 2026"); otherwise the day does ("6 Nov 2026"). The 12- or 24-hour clock still follows your system, and exported files don't change.
 - Dashboard: its content now has a maximum width, the same as the Performance view.
 - On phones, the Dashboard's last rows are no longer hidden behind Obsidian's bottom bar, and its "Show more" links are easier to tap.
 

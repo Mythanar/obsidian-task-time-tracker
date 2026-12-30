@@ -9,9 +9,9 @@ import { startOfDay, startOfMonth } from "../core/dates";
 import { entriesInMonth, lastStartBefore, MonthCursor } from "../core/MonthNavigation";
 import { formatDuration } from "../core/TrackingEngine";
 import { TaskIdentifier } from "../core/TaskIdentifier";
-import { t } from "../i18n";
+import { dates, t } from "../i18n";
 import { Client, Project, TimeEntry } from "../types";
-import { formatMonth, MonthArrow, renderMonthEmpty } from "./MonthNav";
+import { MonthArrow, renderMonthEmpty } from "./MonthNav";
 import { createReportRoot, renderNeverTrackedEmpty, renderReportHeader, resolveTaskLabels } from "./reportShared";
 
 export const DASHBOARD_VIEW_TYPE = "task-time-tracker-dashboard-view";
@@ -83,19 +83,10 @@ function aggregateByDay(entries: TimeEntry[]): DayBucket[] {
 			existing.totalMs += durationMs;
 			existing.count += 1;
 		} else {
-			buckets.set(dayStart, { dayStart, label: formatDayLabel(dayStart), totalMs: durationMs, count: 1 });
+			buckets.set(dayStart, { dayStart, label: dates.weekdayShortWithYear(dayStart), totalMs: durationMs, count: 1 });
 		}
 	}
 	return [...buckets.values()].sort((a, b) => b.dayStart - a.dayStart);
-}
-
-function formatDayLabel(dayStart: number): string {
-	return new Date(dayStart).toLocaleDateString(undefined, {
-		weekday: "short",
-		month: "short",
-		day: "numeric",
-		year: "numeric",
-	});
 }
 
 export class DashboardView extends ItemView {
@@ -190,7 +181,7 @@ export class DashboardView extends ItemView {
 
 		if (monthEntries.length === 0) {
 			const title =
-				month === position.current ? t("month.emptyCurrent") : t("month.emptyPast", { month: formatMonth(month) });
+				month === position.current ? t("month.emptyCurrent") : t("month.emptyPast", { month: dates.month(month) });
 			renderMonthEmpty(container, title, lastStartBefore(allEntries, month), (target) => this.goToMonth(target, "prev"));
 			return;
 		}

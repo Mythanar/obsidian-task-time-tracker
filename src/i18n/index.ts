@@ -7,6 +7,7 @@
 // already requires the user to restart the app — no need to listen for
 // live changes.
 import { moment } from "obsidian";
+import { createDateFormats } from "./dates";
 import { en, TranslationKey } from "./en";
 import { es } from "./es";
 
@@ -18,6 +19,9 @@ export function detectLocale(): Locale {
 	const locale = moment.locale();
 	return typeof locale === "string" && locale.toLowerCase().startsWith("es") ? "es" : "en";
 }
+
+// Dates and times in that same language (see dates.ts).
+export const dates = createDateFormats(detectLocale());
 
 const dictionary: Record<TranslationKey, string> = detectLocale() === "es" ? es : en;
 

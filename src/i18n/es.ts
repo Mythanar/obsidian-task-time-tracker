@@ -312,7 +312,7 @@ export const es: Record<TranslationKey, string> = {
 	"dashboard.emptyNeverNotice": 'Coloca el cursor en el checkbox de una tarea en cualquier nota y ejecuta "Iniciar tracking en la tarea actual".',
 
 	// 7c. Month navigation (src/ui/MonthNav.ts), shared by the Dashboard
-	// and the Performance view. {month} comes from the system locale.
+	// and the Performance view. {month} comes from dates.ts.
 	"month.prev": "Mes anterior",
 	"month.next": "Mes siguiente",
 	"month.emptyPast": "No hay sesiones en {month}.",

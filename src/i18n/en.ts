@@ -317,7 +317,7 @@ export const en = {
 	"dashboard.emptyNeverNotice": 'Place your cursor on a task checkbox in any note, then run "Start tracking on current task".',
 
 	// 7c. Month navigation (src/ui/MonthNav.ts), shared by the Dashboard
-	// and the Performance view. {month} comes from the system locale.
+	// and the Performance view. {month} comes from dates.ts.
 	"month.prev": "Previous month",
 	"month.next": "Next month",
 	"month.emptyPast": "No sessions in {month}.",

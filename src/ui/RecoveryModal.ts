@@ -4,7 +4,7 @@
 // or discards the data.
 
 import { App, Modal } from "obsidian";
-import { t } from "../i18n";
+import { dates, t } from "../i18n";
 import { TimeEntry } from "../types";
 
 export class RecoveryModal extends Modal {
@@ -23,7 +23,7 @@ export class RecoveryModal extends Modal {
 		contentEl.createEl("p", {
 			text: t("recovery.body", {
 				taskText: this.entry.taskText,
-				datetime: new Date(this.entry.start).toLocaleString(),
+				datetime: dates.dateTime(this.entry.start),
 			}),
 		});
 

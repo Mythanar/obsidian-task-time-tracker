@@ -11,9 +11,9 @@ import { entriesInMonth, lastStartBefore, MonthCursor } from "../core/MonthNavig
 import { computeMonthStats, DayStats, finishedDayEntries, MonthStats, TimeSpan } from "../core/PerformanceStats";
 import { TaskIdentifier } from "../core/TaskIdentifier";
 import { formatDuration } from "../core/TrackingEngine";
-import { t } from "../i18n";
+import { dates, t } from "../i18n";
 import { TimeEntry } from "../types";
-import { formatMonth, MonthArrow, renderMonthEmpty } from "./MonthNav";
+import { MonthArrow, renderMonthEmpty } from "./MonthNav";
 import { createReportRoot, renderNeverTrackedEmpty, renderReportHeader, resolveTaskLabels } from "./reportShared";
 import { getDaySpan } from "./sessionEdit";
 
@@ -23,21 +23,8 @@ export const PERFORMANCE_ICON = "activity";
 const DAY_CHECK_MS = 30000;
 const NO_VALUE = "—";
 
-function formatDay(ms: number): string {
-	return new Date(ms).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-}
-
-// Hours and minutes in the system's format: "09:04" or "9:04 AM". The
-// leading zero only suits the 24-hour clock.
-function formatTime(ms: number): string {
-	const hour12 = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
-	const text = new Date(ms).toLocaleTimeString(undefined, { hour: hour12 ? "numeric" : "2-digit", minute: "2-digit" });
-	// Never split "9:04" from "AM" when a range wraps on a phone.
-	return text.replace(/\s/g, "\u00a0");
-}
-
 function formatRange(span: TimeSpan): string {
-	return `${formatTime(span.start)} – ${formatTime(span.end)}`;
+	return `${dates.timeShort(span.start)} – ${dates.timeShort(span.end)}`;
 }
 
 function plural(count: number, singular: string, pluralText: string): string {
@@ -130,7 +117,7 @@ export class PerformanceView extends ItemView {
 		}
 
 		if (stats.days.length === 0) {
-			const title = isCurrent ? t("performance.emptyCurrent") : t("month.emptyPast", { month: formatMonth(month) });
+			const title = isCurrent ? t("performance.emptyCurrent") : t("month.emptyPast", { month: dates.month(month) });
 			renderMonthEmpty(root, title, lastStartBefore(finished, month), (target) => this.goToMonth(target, "prev"));
 			return;
 		}
@@ -203,7 +190,7 @@ export class PerformanceView extends ItemView {
 			add(
 				t("performance.longestSession"),
 				longest.taskText,
-				`${formatDuration(longest.end - longest.start)} · ${formatDay(longest.start)}`,
+				`${formatDuration(longest.end - longest.start)} · ${dates.weekdayShort(longest.start)}`,
 				longest.taskId,
 			);
 		}
@@ -232,7 +219,7 @@ export class PerformanceView extends ItemView {
 			cls: "task-time-tracker-performance-columns task-time-tracker-performance-day-row",
 		});
 		setIcon(row.createSpan({ cls: "is-chevron" }), "chevron-right");
-		row.createSpan({ cls: "is-day", text: formatDay(day.dayStart) });
+		row.createSpan({ cls: "is-day", text: dates.weekdayShort(day.dayStart) });
 
 		const range = row.createSpan({ cls: "is-range", text: formatRange(day) });
 		const daySpan = getDaySpan(day.start, day.end);
@@ -242,9 +229,7 @@ export class PerformanceView extends ItemView {
 
 		const mark = row.createSpan({ cls: "is-mark" });
 		if (day.overAveragePct !== null) {
-			mark.setText(
-				(day.overAveragePct / 100).toLocaleString(undefined, { style: "percent", signDisplay: "always" }),
-			);
+			mark.setText(dates.signedPercent(day.overAveragePct / 100));
 			mark.createSpan({ cls: "is-wide-only", text: ` ${t("performance.overAverage")}` });
 		}
 		row.createSpan({ cls: "is-total", text: formatDuration(day.totalMs) });

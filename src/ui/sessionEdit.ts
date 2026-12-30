@@ -5,7 +5,7 @@
 
 import { Platform } from "obsidian";
 import { formatDuration } from "../core/TrackingEngine";
-import { t } from "../i18n";
+import { dates, t } from "../i18n";
 import { TimeEntry } from "../types";
 
 // Transient editing state for a session inside the modal: only one at a
@@ -165,14 +165,13 @@ export function renderSessionInfo(
 	// so the latter always stays aligned right, with a fixed min-width
 	// on the date so it acts as a consistent column across rows.
 	const left = info.createDiv({ cls: "task-time-tracker-log-session-left" });
-	const startDate = new Date(entry.start);
-	left.createSpan({ text: startDate.toLocaleDateString(), cls: "task-time-tracker-log-session-date" });
+	left.createSpan({ text: dates.numeric(entry.start), cls: "task-time-tracker-log-session-date" });
 
 	const rangeSpan = left.createSpan({ cls: "task-time-tracker-log-session-range" });
-	rangeSpan.createSpan({ text: startDate.toLocaleTimeString() });
+	rangeSpan.createSpan({ text: dates.time(entry.start) });
 	rangeSpan.createSpan({ text: " → ", cls: "task-time-tracker-log-session-arrow" });
 	if (entry.end !== null) {
-		rangeSpan.createSpan({ text: new Date(entry.end).toLocaleTimeString() });
+		rangeSpan.createSpan({ text: dates.time(entry.end) });
 		const daySpan = getDaySpan(entry.start, entry.end);
 		if (daySpan > 0) {
 			rangeSpan.createSpan({ text: ` +${daySpan}`, cls: "task-time-tracker-log-nextday-badge" });
@@ -182,7 +181,7 @@ export function renderSessionInfo(
 			// on mobile: screen width is more critical there.
 			if (!Platform.isMobile) {
 				rangeSpan.createSpan({
-					text: ` (${new Date(entry.end).toLocaleDateString()})`,
+					text: ` (${dates.numeric(entry.end)})`,
 					cls: "task-time-tracker-log-nextday-date",
 				});
 			}

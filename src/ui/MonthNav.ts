@@ -5,14 +5,9 @@
 import { setIcon } from "obsidian";
 import { addMonths, startOfMonth } from "../core/dates";
 import { MonthPosition } from "../core/MonthNavigation";
-import { t } from "../i18n";
+import { dates, t } from "../i18n";
 
 export type MonthArrow = "prev" | "next";
-
-// "December 2026" / "diciembre de 2026", as used inside a sentence.
-export function formatMonth(month: number): string {
-	return new Date(month).toLocaleDateString(undefined, { month: "long", year: "numeric" });
-}
 
 // focusArrow: the view redraws itself on every step, which would drop the
 // keyboard focus; it passes the arrow just used to get it back. At the end
@@ -34,10 +29,10 @@ export function renderMonthNav(
 	};
 
 	const prev = addArrow("prev", "chevron-left", t("month.prev"), position.month <= position.first);
-	const label = formatMonth(position.month);
+	const label = dates.month(position.month);
 	nav.createSpan({
 		cls: "task-time-tracker-month-nav-label",
-		text: label.charAt(0).toLocaleUpperCase() + label.slice(1),
+		text: label.charAt(0).toUpperCase() + label.slice(1),
 	});
 	const next = addArrow("next", "chevron-right", t("month.next"), position.month >= position.current);
 
@@ -59,9 +54,9 @@ export function renderMonthEmpty(
 	wrap.createEl("p", { cls: "task-time-tracker-report-empty-title", text: title });
 	if (lastStart === null) return;
 
-	const date = new Date(lastStart).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+	const date = dates.shortWithYear(lastStart);
 	wrap.createEl("p", { cls: "task-time-tracker-report-empty-body", text: t("month.emptyPrevious", { date }) });
 	const month = startOfMonth(lastStart);
-	const button = wrap.createEl("button", { text: t("month.emptyGo", { month: formatMonth(month) }) });
+	const button = wrap.createEl("button", { text: t("month.emptyGo", { month: dates.month(month) }) });
 	button.addEventListener("click", () => onSelect(month));
 }

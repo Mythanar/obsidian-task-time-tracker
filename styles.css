@@ -3359,11 +3359,16 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 	}
 }
 
-/* Phones: "12:04 PM – 12:10 AM +1" and the untracked time still share the
-   second line at 360px. */
+/* Phones: "12:04 p. m. – 12:10 a. m. +1" and the untracked time still
+   share the second line at 360px, with some room to spare for wider
+   fonts. */
 @container tt-report (max-width: 379px) {
 	.task-time-tracker-performance-columns {
 		column-gap: 8px;
+	}
+
+	.task-time-tracker-performance .task-time-tracker-performance-day-row {
+		padding-inline: 4px;
 	}
 
 	.task-time-tracker-performance-columns .is-range,
@@ -3371,9 +3376,13 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 		font-size: var(--font-ui-smaller);
 	}
 
+	.task-time-tracker-performance-columns .is-range {
+		word-spacing: -0.05em;
+	}
+
 	/* In line with the day name, given the smaller gap. */
 	.task-time-tracker-performance-day-detail {
-		padding-inline-start: 32px;
+		padding-inline: 28px 4px;
 	}
 }
 
