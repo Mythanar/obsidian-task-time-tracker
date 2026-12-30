@@ -13,6 +13,7 @@ export const es: Record<TranslationKey, string> = {
 	"cmd.openLog": "Abrir panel de historial",
 	"cmd.export": "Exportar registros de tiempo...",
 	"cmd.openDashboard": "Abrir dashboard",
+	"cmd.openPerformance": "Abrir rendimiento",
 
 	// 2. Status bar (src/ui/StatusBarWidget.ts)
 	"statusbar.idle": "Sin tracking activo",
@@ -318,6 +319,33 @@ export const es: Record<TranslationKey, string> = {
 	"month.emptyCurrent": "Aún no hay sesiones este mes.",
 	"month.emptyPrevious": "La sesión anterior fue el {date}.",
 	"month.emptyGo": "Ver {month}",
+
+	// 7d. Performance (src/ui/PerformanceView.ts)
+	"performance.title": "Rendimiento",
+	"performance.untilYesterday": "Hasta ayer",
+	"performance.dailyAverage": "Media por día",
+	"performance.dailyAverageNote": "Días con sesiones",
+	"performance.weeklyAverage": "Media por semana",
+	"performance.fullWeek.singular": "semana completa",
+	"performance.fullWeek.plural": "semanas completas",
+	"performance.noFullWeeks": "Sin semanas completas con sesiones",
+	"performance.mostInterrupted": "Tarea más interrumpida",
+	"performance.shortSession.singular": "sesión de menos de 15 min",
+	"performance.shortSession.plural": "sesiones de menos de 15 min",
+	"performance.none": "Ninguna",
+	"performance.noShortSessions": "No hay sesiones de menos de 15 min",
+	"performance.longestSession": "Sesión más larga",
+	"performance.columnDay": "Día",
+	"performance.columnRange": "Inicio – cierre",
+	"performance.columnTotal": "Total",
+	"performance.columnUntracked": "Sin trackear",
+	"performance.untracked": "sin trackear",
+	"performance.overAverage": "sobre tu media",
+	"performance.barLabel": "Reparto del día: tramos trackeados y huecos",
+	"performance.gap.singular": "hueco",
+	"performance.gap.plural": "huecos",
+	"performance.emptyCurrent": "Aún no hay días completos este mes.",
+	"performance.emptyNeverBody": "Inicia un cronómetro en cualquier tarea y, a partir del día siguiente, tus medias, tu sesión más larga y tus huecos aparecerán aquí.",
 
 	// 8. Additional notices (src/main.ts, src/ui/TimeLogView.ts)
 	"notice.noActiveSession": "No hay ninguna sesión de tracking activa.",

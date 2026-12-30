@@ -33,6 +33,7 @@ import {
 import { StatusBarWidget } from "./ui/StatusBarWidget";
 import { TimeLogView, TIME_LOG_VIEW_TYPE } from "./ui/TimeLogView";
 import { DashboardView, DASHBOARD_VIEW_TYPE } from "./ui/DashboardView";
+import { PERFORMANCE_ICON, PERFORMANCE_VIEW_TYPE, PerformanceView } from "./ui/PerformanceView";
 import { RecoveryModal } from "./ui/RecoveryModal";
 import { ExportModal, ExportFormat } from "./ui/ExportModal";
 import { ExportManager } from "./export/ExportManager";
@@ -200,18 +201,24 @@ export default class TaskTimeTrackerPlugin extends Plugin {
 				}),
 		);
 
-		// "Informe de rendimiento" isn't built or scheduled for this
-		// version; it's left out of the menu until it's built (see
-		// CLAUDE.md, "Trabajo en curso"). The menu is kept (instead of
-		// opening the Dashboard directly on click) so that entry can be
-		// added back without another structural change.
+		this.registerView(
+			PERFORMANCE_VIEW_TYPE,
+			(leaf) => new PerformanceView(leaf, () => this.trackingEngine.getEntries(), this.taskIdentifier),
+		);
+
 		this.addRibbonIcon("bar-chart-3", t("ribbon.tooltip"), (evt: MouseEvent) => {
 			const menu = new Menu();
 			menu.addItem((item) =>
 				item
 					.setTitle(t("ribbon.dashboardItem"))
 					.setIcon("bar-chart-3")
-					.onClick(() => void this.activateDashboardView()),
+					.onClick(() => void this.activateMainTabView(DASHBOARD_VIEW_TYPE)),
+			);
+			menu.addItem((item) =>
+				item
+					.setTitle(t("performance.title"))
+					.setIcon(PERFORMANCE_ICON)
+					.onClick(() => void this.activateMainTabView(PERFORMANCE_VIEW_TYPE)),
 			);
 			menu.showAtMouseEvent(evt);
 		});
@@ -317,7 +324,13 @@ export default class TaskTimeTrackerPlugin extends Plugin {
 		this.addCommand({
 			id: "open-dashboard-view",
 			name: t("cmd.openDashboard"),
-			callback: () => this.activateDashboardView(),
+			callback: () => this.activateMainTabView(DASHBOARD_VIEW_TYPE),
+		});
+
+		this.addCommand({
+			id: "open-performance-view",
+			name: t("cmd.openPerformance"),
+			callback: () => this.activateMainTabView(PERFORMANCE_VIEW_TYPE),
 		});
 
 		this.addCommand({
@@ -1084,6 +1097,9 @@ export default class TaskTimeTrackerPlugin extends Plugin {
 		for (const leaf of this.app.workspace.getLeavesOfType(DASHBOARD_VIEW_TYPE)) {
 			if (leaf.view instanceof DashboardView) leaf.view.refresh();
 		}
+		for (const leaf of this.app.workspace.getLeavesOfType(PERFORMANCE_VIEW_TYPE)) {
+			if (leaf.view instanceof PerformanceView) leaf.view.refresh();
+		}
 	}
 
 	// The location (sidebar/tab) is only decided when creating a new
@@ -1123,12 +1139,11 @@ export default class TaskTimeTrackerPlugin extends Plugin {
 		if (view) view.navigateToTrackedTask(active ? active.taskId : null);
 	}
 
-	// Dashboard — always in a tab of the main workspace, no location
-	// setting (unlike the Historial): it isn't a sidebar-style quick
-	// lookup panel, it's a single full-screen view (see the "Dashboard"
-	// brief).
-	private async activateDashboardView(): Promise<void> {
-		const existing = this.app.workspace.getLeavesOfType(DASHBOARD_VIEW_TYPE);
+	// Dashboard and Performance — always in a tab of the main workspace,
+	// no location setting (unlike the Historial): they aren't sidebar-style
+	// quick lookup panels, but full-screen views.
+	private async activateMainTabView(type: string): Promise<void> {
+		const existing = this.app.workspace.getLeavesOfType(type);
 		if (existing[0]) {
 			await this.app.workspace.revealLeaf(existing[0]);
 			return;
@@ -1136,7 +1151,7 @@ export default class TaskTimeTrackerPlugin extends Plugin {
 
 		const leaf = this.app.workspace.getLeaf("tab");
 		if (!leaf) return;
-		await leaf.setViewState({ type: DASHBOARD_VIEW_TYPE, active: true });
+		await leaf.setViewState({ type, active: true });
 		await this.app.workspace.revealLeaf(leaf);
 	}
 }

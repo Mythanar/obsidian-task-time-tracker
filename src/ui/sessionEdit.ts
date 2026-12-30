@@ -93,7 +93,7 @@ function combineDateAndTime(dateAtMidnightMs: number, time: ParsedTime): number 
 // subtraction or days * 86400000 in local time — so the result is
 // always an exact integer even if the range crosses a daylight saving
 // change between those two dates.
-function getDaySpan(startMs: number, endMs: number): number {
+export function getDaySpan(startMs: number, endMs: number): number {
 	const s = new Date(startMs);
 	const e = new Date(endMs);
 	const startUtc = Date.UTC(s.getFullYear(), s.getMonth(), s.getDate());

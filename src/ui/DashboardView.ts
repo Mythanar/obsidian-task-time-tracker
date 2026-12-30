@@ -4,14 +4,15 @@
 // core/MonthNavigation.ts). Lives in its own tab in the main workspace,
 // never in the Historial's sidepanel.
 
-import { ItemView, Notice, WorkspaceLeaf } from "obsidian";
+import { ItemView, WorkspaceLeaf } from "obsidian";
 import { startOfDay, startOfMonth } from "../core/dates";
 import { entriesInMonth, lastStartBefore, MonthCursor } from "../core/MonthNavigation";
 import { formatDuration } from "../core/TrackingEngine";
-import { parseCheckboxLine, TaskIdentifier } from "../core/TaskIdentifier";
+import { TaskIdentifier } from "../core/TaskIdentifier";
 import { t } from "../i18n";
 import { Client, Project, TimeEntry } from "../types";
 import { formatMonth, MonthArrow, renderMonthEmpty, renderMonthNav } from "./MonthNav";
+import { renderNeverTrackedEmpty, resolveTaskLabels } from "./reportShared";
 
 export const DASHBOARD_VIEW_TYPE = "task-time-tracker-dashboard-view";
 
@@ -180,7 +181,7 @@ export class DashboardView extends ItemView {
 		if (allEntries.length === 0) {
 			totalEl.setText(formatDuration(0));
 			metaEl.setText(this.formatMeta(0));
-			this.renderNeverTrackedEmpty(container);
+			renderNeverTrackedEmpty(container, t("dashboard.emptyNeverBody"));
 			return;
 		}
 
@@ -233,31 +234,20 @@ export class DashboardView extends ItemView {
 		// on every TimeEntry, see types.ts) in italics, instead of the
 		// generic "Task not found" (that text is only used in
 		// TimeLogView.ts).
-		const taskLabels = await this.resolveTaskLabels(monthEntries);
+		const taskLabels = await resolveTaskLabels(
+			this.taskIdentifier,
+			monthEntries.map((entry) => entry.taskId),
+		);
 		if (token !== this.renderToken) return;
 		const taskBuckets = aggregateByKey(monthEntries, (entry) => {
-			const resolved = taskLabels.get(entry.taskId);
-			return { key: entry.taskId, label: resolved?.label ?? entry.taskText, italic: !resolved };
+			const label = taskLabels.get(entry.taskId);
+			return { key: entry.taskId, label: label ?? entry.taskText, italic: label === undefined };
 		});
 		this.renderTaskBlock(container, taskBuckets);
 	}
 
 	private formatMeta(count: number): string {
 		return `${count} ${count === 1 ? t("log.session.singular") : t("log.session.plural")}`;
-	}
-
-	// The note may have been deleted without the task ceasing to exist
-	// for the Dashboard: `found: false` doesn't imply "no label", the
-	// caller falls back to each entry's taskText (always available, see
-	// types.ts) instead of a generic "not found".
-	private async resolveTaskLabels(entries: TimeEntry[]): Promise<Map<string, { label: string; found: boolean }>> {
-		const uniqueIds = [...new Set(entries.map((entry) => entry.taskId))];
-		const labels = new Map<string, { label: string; found: boolean }>();
-		for (const taskId of uniqueIds) {
-			const resolved = await this.taskIdentifier.resolve(taskId);
-			if (resolved) labels.set(taskId, { label: parseCheckboxLine(resolved.lineText) ?? resolved.lineText, found: true });
-		}
-		return labels;
 	}
 
 	private renderSimpleBlock(
@@ -362,13 +352,5 @@ export class DashboardView extends ItemView {
 			cls: "task-time-tracker-dashboard-load-more-count",
 			text: t("dashboard.shownOfCount", { shown: String(shown), count: String(total) }),
 		});
-	}
-
-	private renderNeverTrackedEmpty(container: Element): void {
-		const wrap = container.createDiv({ cls: "task-time-tracker-dashboard-empty" });
-		wrap.createEl("p", { cls: "task-time-tracker-dashboard-empty-title", text: t("dashboard.emptyNeverTitle") });
-		wrap.createEl("p", { cls: "task-time-tracker-dashboard-empty-body", text: t("dashboard.emptyNeverBody") });
-		const button = wrap.createEl("button", { text: t("dashboard.emptyNeverButton") });
-		button.addEventListener("click", () => new Notice(t("dashboard.emptyNeverNotice")));
 	}
 }

@@ -12,6 +12,7 @@ export const en = {
 	"cmd.openLog": "Open time log panel",
 	"cmd.export": "Export time entries...",
 	"cmd.openDashboard": "Open dashboard",
+	"cmd.openPerformance": "Open performance",
 
 	// 2. Status bar (src/ui/StatusBarWidget.ts)
 	"statusbar.idle": "No active tracking",
@@ -323,6 +324,33 @@ export const en = {
 	"month.emptyCurrent": "No sessions this month yet.",
 	"month.emptyPrevious": "The previous session was on {date}.",
 	"month.emptyGo": "View {month}",
+
+	// 7d. Performance (src/ui/PerformanceView.ts)
+	"performance.title": "Performance",
+	"performance.untilYesterday": "Through yesterday",
+	"performance.dailyAverage": "Average per day",
+	"performance.dailyAverageNote": "Days with sessions",
+	"performance.weeklyAverage": "Average per week",
+	"performance.fullWeek.singular": "full week",
+	"performance.fullWeek.plural": "full weeks",
+	"performance.noFullWeeks": "No full weeks with sessions",
+	"performance.mostInterrupted": "Most interrupted task",
+	"performance.shortSession.singular": "session under 15 min",
+	"performance.shortSession.plural": "sessions under 15 min",
+	"performance.none": "None",
+	"performance.noShortSessions": "No sessions under 15 min",
+	"performance.longestSession": "Longest session",
+	"performance.columnDay": "Day",
+	"performance.columnRange": "Start – end",
+	"performance.columnTotal": "Total",
+	"performance.columnUntracked": "Untracked",
+	"performance.untracked": "untracked",
+	"performance.overAverage": "above your average",
+	"performance.barLabel": "Day timeline: tracked time and gaps",
+	"performance.gap.singular": "gap",
+	"performance.gap.plural": "gaps",
+	"performance.emptyCurrent": "No full days this month yet.",
+	"performance.emptyNeverBody": "Start a timer on any task and, from the next day on, your averages, longest session and gaps will show up here.",
 
 	// 8. Additional notices (src/main.ts, src/ui/TimeLogView.ts)
 	"notice.noActiveSession": "No active tracking session.",
