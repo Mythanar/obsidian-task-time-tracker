@@ -2945,6 +2945,11 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 	white-space: nowrap;
 }
 
+/* The 1px borders eat into the arrows' 44px touch target. */
+.is-mobile .task-time-tracker-month-nav {
+	height: 46px;
+}
+
 /* Frame shared by the Dashboard and the Performance view (see
    src/ui/reportShared.ts). Sizes start from --font-ui-small, never from
    the inherited font size: each view sets its own for its content, and
@@ -3027,6 +3032,15 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 	max-width: 380px;
 	font-size: 0.85em;
 	color: var(--text-muted);
+}
+
+/* Room to scroll the last rows clear of Obsidian's floating bottom bar. */
+.is-mobile .task-time-tracker-report {
+	padding-bottom: 64px;
+}
+
+.is-mobile .task-time-tracker-report-empty button {
+	min-height: 44px;
 }
 
 /* Dashboard blocks (src/ui/DashboardView.ts). */
@@ -3115,6 +3129,12 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 	font-size: 0.82em;
 	font-weight: 500;
 	cursor: pointer;
+}
+
+.is-mobile .task-time-tracker-dashboard-load-more-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
 }
 
 .task-time-tracker-dashboard-load-more-link:hover {
@@ -3252,9 +3272,12 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 	cursor: pointer;
 }
 
-.task-time-tracker-performance .task-time-tracker-performance-day-row:hover {
-	background-color: var(--background-modifier-hover);
-	box-shadow: none;
+/* Not on touch screens, where the last tapped row would stay marked. */
+@media (hover: hover) {
+	.task-time-tracker-performance .task-time-tracker-performance-day-row:hover {
+		background-color: var(--background-modifier-hover);
+		box-shadow: none;
+	}
 }
 
 .task-time-tracker-performance .task-time-tracker-performance-day-row:focus-visible {
@@ -3333,6 +3356,24 @@ body.task-time-tracker-taskid-hidden span[data-dv-key="tt-id"] + span {
 
 	.task-time-tracker-performance-days-head {
 		display: none;
+	}
+}
+
+/* Phones: "12:04 PM – 12:10 AM +1" and the untracked time still share the
+   second line at 360px. */
+@container tt-report (max-width: 379px) {
+	.task-time-tracker-performance-columns {
+		column-gap: 8px;
+	}
+
+	.task-time-tracker-performance-columns .is-range,
+	.task-time-tracker-performance-columns .is-untracked {
+		font-size: var(--font-ui-smaller);
+	}
+
+	/* In line with the day name, given the smaller gap. */
+	.task-time-tracker-performance-day-detail {
+		padding-inline-start: 32px;
 	}
 }
 

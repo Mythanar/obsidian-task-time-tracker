@@ -31,7 +31,9 @@ function formatDay(ms: number): string {
 // leading zero only suits the 24-hour clock.
 function formatTime(ms: number): string {
 	const hour12 = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
-	return new Date(ms).toLocaleTimeString(undefined, { hour: hour12 ? "numeric" : "2-digit", minute: "2-digit" });
+	const text = new Date(ms).toLocaleTimeString(undefined, { hour: hour12 ? "numeric" : "2-digit", minute: "2-digit" });
+	// Never split "9:04" from "AM" when a range wraps on a phone.
+	return text.replace(/\s/g, "\u00a0");
 }
 
 function formatRange(span: TimeSpan): string {
@@ -234,7 +236,9 @@ export class PerformanceView extends ItemView {
 
 		const range = row.createSpan({ cls: "is-range", text: formatRange(day) });
 		const daySpan = getDaySpan(day.start, day.end);
-		if (daySpan > 0) range.createSpan({ cls: "task-time-tracker-performance-nextday", text: ` +${daySpan}` });
+		// Non-breaking space: on a phone the range can wrap (AM/PM), and the
+		// "+1" must stay with the end time.
+		if (daySpan > 0) range.createSpan({ cls: "task-time-tracker-performance-nextday", text: `\u00a0+${daySpan}` });
 
 		const mark = row.createSpan({ cls: "is-mark" });
 		if (day.overAveragePct !== null) {
