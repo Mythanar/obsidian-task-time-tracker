@@ -11,6 +11,7 @@
 
 import { ItemView, Menu, MarkdownView, Notice, Platform, TFile, WorkspaceLeaf, setIcon, setTooltip } from "obsidian";
 import { formatDuration, formatDurationCompact } from "../core/TrackingEngine";
+import { addDays, startOfDay, startOfWeek } from "../core/dates";
 import {
 	extractCheckboxState,
 	isClosedCheckboxState,
@@ -65,27 +66,9 @@ export interface TimeLogViewActions {
 	bus: InlineTrackingBus;
 }
 
-function addDays(dateAtMidnightMs: number, days: number): number {
-	const d = new Date(dateAtMidnightMs);
-	return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, 0, 0, 0, 0).getTime();
-}
-
 // Historial date navigation (day/week). All filtering uses entry.start's
 // LOCAL calendar day (never entry.end): a session counts on the day it
 // started, even if it crosses midnight.
-function startOfDay(ms: number): number {
-	const d = new Date(ms);
-	return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
-}
-
-// Monday-to-Sunday week (ISO convention), from any date within it.
-function startOfWeek(ms: number): number {
-	const dayStart = startOfDay(ms);
-	const weekday = new Date(dayStart).getDay(); // 0 = Sunday ... 6 = Saturday
-	const diffToMonday = weekday === 0 ? -6 : 1 - weekday;
-	return addDays(dayStart, diffToMonday);
-}
-
 function isSameLocalDay(ms: number, dayStartMs: number): boolean {
 	return startOfDay(ms) === dayStartMs;
 }

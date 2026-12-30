@@ -23,6 +23,7 @@
 // docs/DECISIONS.md.
 
 import { setIcon } from "obsidian";
+import { addDays, addMonths, startOfDay, startOfMonth, startOfWeek } from "../core/dates";
 import { t } from "../i18n";
 import { positionPopover } from "./positionPopover";
 
@@ -42,36 +43,6 @@ export interface DatePickerPopoverOptions {
 	// start <= end always.
 	onChange: (start: number, end: number) => void;
 	onClose?: () => void;
-}
-
-function addDays(dateAtMidnightMs: number, days: number): number {
-	const d = new Date(dateAtMidnightMs);
-	return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, 0, 0, 0, 0).getTime();
-}
-
-function startOfDay(ms: number): number {
-	const d = new Date(ms);
-	return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
-}
-
-// Monday-to-Sunday week — same criterion as
-// TimeLogView.ts#startOfWeek (duplicated locally: it's four lines, not
-// enough to justify a shared module just for this).
-function startOfWeek(ms: number): number {
-	const dayStart = startOfDay(ms);
-	const weekday = new Date(dayStart).getDay(); // 0 = Sunday ... 6 = Saturday
-	const diffToMonday = weekday === 0 ? -6 : 1 - weekday;
-	return addDays(dayStart, diffToMonday);
-}
-
-function startOfMonth(ms: number): number {
-	const d = new Date(ms);
-	return new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0).getTime();
-}
-
-function addMonths(ms: number, months: number): number {
-	const d = new Date(ms);
-	return new Date(d.getFullYear(), d.getMonth() + months, 1, 0, 0, 0, 0).getTime();
 }
 
 // ISO 8601 week number: defined by that week's (Monday-Sunday) Thursday

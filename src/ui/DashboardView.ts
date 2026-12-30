@@ -5,6 +5,7 @@
 // never in the Historial's sidepanel.
 
 import { ItemView, Notice, WorkspaceLeaf } from "obsidian";
+import { addDays, startOfDay } from "../core/dates";
 import { formatDuration } from "../core/TrackingEngine";
 import { parseCheckboxLine, TaskIdentifier } from "../core/TaskIdentifier";
 import { t } from "../i18n";
@@ -22,16 +23,6 @@ export interface DashboardViewActions {
 	getProjectForTask(taskId: string): Project | null;
 	getClientForTask(taskId: string): Client | null;
 	openHistory(): void;
-}
-
-function startOfDay(ms: number): number {
-	const d = new Date(ms);
-	return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
-}
-
-function addDays(dateAtMidnightMs: number, days: number): number {
-	const d = new Date(dateAtMidnightMs);
-	return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, 0, 0, 0, 0).getTime();
 }
 
 interface AggBucket {
