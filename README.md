@@ -47,7 +47,8 @@ Not seeing the play icon on a task? See [where you can interact with the tracker
 - **A clear history** — a dedicated panel with per-task cards, day/week navigation or any custom date range, task search by name or `tt-id`, and inline editing or deletion of sessions. → [Search](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/search.md)
 - **Resume tracking without leaving the panel** — start or stop a task's tracking straight from its card in the History panel, without opening the note it lives in. If a task is currently being tracked, any other day where it also has past sessions shows a small marker that jumps you straight back to the live session.
 - **Organize with clients & projects** — two separate lists in Settings: give each task a client (who the work is for) and a project (what the work is), independently, then filter the History panel by client, by project, or by both. → [Clients & projects](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/clients-and-projects.md)
-- **A 30-day overview at a glance** — the Dashboard view totals your last 30 days by project, client, day, and task, no filters or setup needed. → [Dashboard](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/dashboard.md)
+- **Each month at a glance** — the Dashboard view totals each month by project, client, day, and task, no filters or setup needed. → [Dashboard](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/dashboard.md)
+- **See how your days really go** — the Performance view shows your daily and weekly averages, your most interrupted task, and when each day started, ended and paused. → [Performance](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/performance.md)
 - **Export on your terms** — generate a generic CSV or one formatted for Toggl's or Clockify's official importer. You choose when to export — never automatic, never in the background. → [Export](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/export.md)
 - **Zero external API calls** — the plugin never connects to any third-party service, at any point in its operation. Your time data stays in your vault.
 
@@ -109,6 +110,7 @@ The [full documentation](https://github.com/Mythanar/obsidian-task-time-tracker/
 - [Clients & projects](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/clients-and-projects.md)
 - [Search](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/search.md)
 - [Dashboard](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/dashboard.md)
+- [Performance](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/performance.md)
 - [Settings](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/settings.md)
 - [Commands](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/commands.md)
 - [Export](https://github.com/Mythanar/obsidian-task-time-tracker/blob/main/docs/export.md)

@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- New "Performance" view, opened from the plugin's ribbon icon or with the "Open performance" command. For each month: average per day and per full week, the most interrupted task (most sessions under 15 minutes), the longest session, and every day with its start, end, total and untracked time. Click a day to see its gaps. Days at least 25% above your average are marked. Today is left out until it's over.
+
+### Changed
+
+- **The Dashboard now goes by month instead of the last 30 days.** It opens on the current month, so its totals start from zero on the 1st; use the arrows for earlier months. A month with no sessions offers a button to the closest earlier one that has them.
+- Dashboard: its content now has a maximum width, the same as the Performance view.
+- On phones, the Dashboard's last rows are no longer hidden behind Obsidian's bottom bar, and its "Show more" links are easier to tap.
+
 ## [0.0.38] - 2026-12-02
 
 - Fix: duplicated time-tracking button on tasks containing long HTML markup in Live Preview (#6). Thanks to @alladjex for the report.

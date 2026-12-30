@@ -2261,3 +2261,35 @@ inside it (any depth) gets that project. Rules and copy come from the
 - **Verified** in real Obsidian 1.15.1 (isolated instance, throwaway copy
   of Tester, desktop): HTML cases, Tasks 8.6.0 fields, callouts, a
   400-task note, play/stop on a task with HTML and a due date.
+
+## Monthly Dashboard and Performance view (30 Dec 2026)
+
+- **Months, not a rolling window.** Dashboard and Performance share
+  `MonthCursor` (`core/MonthNavigation.ts`) and the stepper (`ui/MonthNav.ts`).
+  `null` means "the current month", so the view moves on by itself when the
+  month changes; a past month stays put. Bounds are resolved on every render,
+  since sessions can be deleted or arrive by sync. Accepted trade-off: the
+  Dashboard starts almost empty on the 1st.
+- **Each view navigates over the sessions it counts.** Dashboard: closed
+  sessions, today included. Performance: `finishedDayEntries()`, which leaves
+  out today and any earlier day with a session still running. So their totals
+  for the current month differ on purpose.
+- **Weekly average.** Only weeks fully inside the month, over, and with
+  sessions; a week with a running session waits until it ends. Weeks across
+  two months count in neither.
+- **Overlaps.** A day's total adds up overlapping sessions, to match the
+  Dashboard and the History panel; they are merged only for the bar and the
+  gaps. So total + untracked can exceed end - start.
+- **25 % mark** is decided with integers on the exact value: 24.6 % is not
+  marked even though it rounds to 25.
+- **One set of calendar helpers** (`core/dates.ts`), replacing the copies in
+  TimeLogView, DashboardView and DatePickerPopover.
+- **Shared frame** (`ui/reportShared.ts`, `.task-time-tracker-report-*`),
+  sized from `--font-ui-small`, never from the inherited size: the two headers
+  had drifted apart because each view had a different base font and the styles
+  were in `em`. Both switch to the narrow layout below 700px (not 560 as in
+  the mockup): with AM/PM times, the wide row has no room for the mark.
+- **Phones** (checked in emulated phone mode at 360-430px, then on a real
+  phone): below 380px the second line of each day uses `--font-ui-smaller`, so
+  "12:04 PM – 12:10 AM +1" and the untracked time fit. 64px of bottom padding
+  keep the last rows clear of Obsidian's floating bar.

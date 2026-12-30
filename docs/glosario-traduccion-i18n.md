@@ -311,3 +311,42 @@ New texts for the Settings layout with native sub-pages (Obsidian >=1.13). The "
 | settings.page.projects.desc | Listas de clientes y proyectos para asignar a tus tareas. | Client and project lists you can assign to tasks. | Settings, main page: description of the "Clients & projects" row |
 | settings.page.export.name | Exportación | Export | Settings, main page: row and page title |
 | settings.page.export.desc | Carpeta de exportación, exportar todo el historial y formatos por plataforma (Toggl, Clockify). | Export folder, full history export and platform formats (Toggl, Clockify). | Settings, main page: description of the "Export" row |
+
+## 13. Monthly Dashboard and Performance
+
+Texts of the month stepper shared by both views and of the new Performance view. Removed with the 30-day window: `dashboard.last30Days`, `dashboard.periodRange` ("{from} – {to}" in section 11) and the three `dashboard.emptyRecent*` keys. `{month}` and `{date}` follow the system's locale.
+
+| Key | Español | English | Where it shows |
+|---|---|---|---|
+| cmd.openPerformance | Abrir rendimiento | Open performance | Command palette |
+| month.prev | Mes anterior | Previous month | Month stepper: left arrow (tooltip) |
+| month.next | Mes siguiente | Next month | Month stepper: right arrow (tooltip) |
+| month.emptyPast | No hay sesiones en {month}. | No sessions in {month}. | Both views: past month without sessions |
+| month.emptyCurrent | Aún no hay sesiones este mes. | No sessions this month yet. | Dashboard: current month without sessions |
+| month.emptyPrevious | La sesión anterior fue el {date}. | The previous session was on {date}. | Empty month: date of the closest earlier session |
+| month.emptyGo | Ver {month} | View {month} | Empty month: button to the closest earlier month with sessions |
+| performance.title | Rendimiento | Performance | View title, tab and ribbon menu |
+| performance.untilYesterday | Hasta ayer | Through yesterday | Header, current month only |
+| performance.dailyAverage | Media por día | Average per day | Averages |
+| performance.dailyAverageNote | Días con sesiones | Days with sessions | Averages: note under the daily one |
+| performance.weeklyAverage | Media por semana | Average per week | Averages |
+| performance.fullWeek.singular | semana completa | full week | Averages: note under the weekly one, after the number |
+| performance.fullWeek.plural | semanas completas | full weeks | Same, plural |
+| performance.noFullWeeks | Sin semanas completas con sesiones | No full weeks with sessions | Averages: note when the weekly one is "—" |
+| performance.mostInterrupted | Tarea más interrumpida | Most interrupted task | Card label |
+| performance.shortSession.singular | sesión de menos de 15 min | session under 15 min | Card note, after the number |
+| performance.shortSession.plural | sesiones de menos de 15 min | sessions under 15 min | Same, plural |
+| performance.none | Ninguna | None | Most interrupted task, when there is none |
+| performance.noShortSessions | No hay sesiones de menos de 15 min | No sessions under 15 min | Card note, when there is none |
+| performance.longestSession | Sesión más larga | Longest session | Card label |
+| performance.columnDay | Día | Day | By day: column title (wide layout) |
+| performance.columnRange | Inicio – cierre | Start – end | By day: column title (wide layout) |
+| performance.columnTotal | Total | Total | By day: column title (wide layout) |
+| performance.columnUntracked | Sin trackear | Untracked | By day: column title (wide layout) |
+| performance.untracked | sin trackear | untracked | By day: after the untracked time (narrow layout) |
+| performance.overAverage | sobre tu media | above your average | By day: after the percentage (wide layout) |
+| performance.barLabel | Reparto del día: tramos trackeados y huecos | Day timeline: tracked time and gaps | Unfolded day: bar (tooltip and screen readers) |
+| performance.gap.singular | hueco | gap | Unfolded day: after the number of gaps |
+| performance.gap.plural | huecos | gaps | Same, plural |
+| performance.emptyCurrent | Aún no hay días completos este mes. | No full days this month yet. | Performance: current month without finished days |
+| performance.emptyNeverBody | Inicia un cronómetro en cualquier tarea y, a partir del día siguiente, tus medias, tu sesión más larga y tus huecos aparecerán aquí. | Start a timer on any task and, from the next day on, your averages, longest session and gaps will show up here. | Performance: nothing ever tracked (title and button shared with the Dashboard) |
