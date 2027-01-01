@@ -2323,3 +2323,21 @@ inside it (any depth) gets that project. Rules and copy come from the
 - **Phones:** "12:04 p. m. – 12:10 a. m. +1" is wider than with AM/PM. Below
   380px each day of the Performance view gets slightly less side padding and
   tighter spaces in its time range, to stay on two lines at 360px.
+
+## tt-id position: block ids, Dataview fields, tags and emoji variants
+
+- **Problem:** `findTasksMetadataStart()` only knew emoji fields glued to the
+  end of the line. With a `^id`, a Dataview field, a trailing tag or `📆`
+  after them, the tt-id went last and Tasks stopped reading its fields. It
+  also moved the tt-id on lines that were already correct, so "Repair tasks"
+  could break them.
+- **What counts as a field** follows the parser of Tasks 8.8.1: both formats,
+  the emoji variants and the variation selector. Only Tasks' Dataview keys.
+  Both formats are recognized whatever the Tasks setting: putting the tt-id
+  earlier than needed does no harm.
+- **Block id:** set aside before looking for fields; always stays last.
+- **Tags** are walked over but don't move the insertion point by themselves,
+  so `a #work` still becomes `a #work [tt-id:: X]`.
+- **A tt-id before every field and the block id is left alone**, and the line
+  is returned byte for byte. Change of behavior: text typed after the tt-id
+  no longer makes it move to the end when tracking stops.

@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- The tt-id no longer ends up behind Tasks' data, which made Tasks stop reading it, on lines with a block id (`^id`), fields in Dataview format (`[due:: ]`), tags after the fields, the `📆` `🗓` `⌛` date emojis, or a list after `⛔`. A block id now stays last. "Repair tasks" fixes lines already affected.
+- Lines where the tt-id was already in a good place are no longer rewritten.
+
 ## [0.0.39] - 2026-12-30
 
 ### Added

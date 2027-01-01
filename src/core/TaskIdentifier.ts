@@ -10,6 +10,7 @@
 import { App, MarkdownView, TFile } from "obsidian";
 
 const TASK_ID_REGEX = /\[tt-id::\s*([0-9A-Za-z]+)\]/;
+const TASK_ID_WITH_SPACE_REGEX = new RegExp(`\\s*${TASK_ID_REGEX.source}`);
 // Callout/blockquote prefix: zero or more ">" (each with its own optional
 // whitespace before and after), so a task inside a callout — or a nested
 // callout, "> > " — is recognized the same as one outside one. Obsidian
@@ -31,49 +32,72 @@ const NANOID_LENGTH = 8;
 // recognizing all of them alike. The only reliable fix (doesn't depend on
 // Tasks changing anything) is controlling where we insert the tt-id:
 // always before any Tasks field present on the line.
-// Full list of fields by emoji, per the official Tasks Emoji Format.
-const TASKS_DATE_MARKERS = ["➕", "📅", "⏳", "🛫", "✅", "❌"];
+//
+// What counts as a field mirrors what Tasks (8.8.1) parses, in both of its
+// formats: emoji and Dataview.
+const TASKS_DATE_MARKERS = ["➕", "📅", "📆", "🗓", "⏳", "⌛", "🛫", "✅", "❌"];
 const TASKS_PRIORITY_MARKERS = ["🔺", "⏫", "🔼", "🔽", "⏬"];
+// Only Tasks' own keys: any other inline field is the user's text.
+const TASKS_DATAVIEW_KEYS = [
+	"due",
+	"scheduled",
+	"start",
+	"created",
+	"completion",
+	"cancelled",
+	"priority",
+	"repeat",
+	"onCompletion",
+	"id",
+	"dependsOn",
+];
+// An emoji may carry an invisible variation selector.
+const VARIATION = "\\uFE0F?";
+const TASKS_ID = "[A-Za-z0-9_-]+";
+const DATAVIEW_KEY = `(?:${TASKS_DATAVIEW_KEYS.join("|")})::`;
 
 // Each pattern recognizes ONE Tasks field anchored to the end of the
 // string (see findTasksMetadataStart): it only matters whether that field
-// is the line's last stretch, not wherever else it appears. The
-// `(?:^|\s)` separator is included in the match on purpose, so the cut
-// also absorbs the space that separated it from the preceding content.
+// is the line's last stretch, not wherever else it appears. No space is
+// required before it, same as Tasks.
 const TASKS_TRAILING_FIELD_PATTERNS: RegExp[] = [
-	new RegExp(`(?:^|\\s)(?:${TASKS_DATE_MARKERS.join("|")})\\s?\\d{4}-\\d{2}-\\d{2}$`, "u"),
-	new RegExp(`(?:^|\\s)(?:${TASKS_PRIORITY_MARKERS.join("|")})$`, "u"),
-	/(?:^|\s)🏁\s?(?:keep|delete)$/u,
-	/(?:^|\s)🆔\s?\S+$/u,
-	/(?:^|\s)⛔\s?\S+$/u,
-	/(?:^|\s)🔁\s?.+$/u,
+	new RegExp(`(?:${TASKS_DATE_MARKERS.join("|")})${VARIATION}\\s*\\d{4}-\\d{2}-\\d{2}$`, "u"),
+	new RegExp(`(?:${TASKS_PRIORITY_MARKERS.join("|")})${VARIATION}$`, "u"),
+	new RegExp(`🏁${VARIATION}\\s*(?:keep|delete)$`, "u"),
+	new RegExp(`🆔${VARIATION}\\s*${TASKS_ID}$`, "u"),
+	new RegExp(`⛔${VARIATION}\\s*${TASKS_ID}(?:\\s*,\\s*${TASKS_ID})*$`, "u"),
+	new RegExp(`🔁${VARIATION}\\s*.+$`, "u"),
+	new RegExp(`(?:\\[\\s*${DATAVIEW_KEY}[^\\[\\]]*\\]|\\(\\s*${DATAVIEW_KEY}[^()]*\\))(?:\\s*,)?$`, "u"),
 ];
 
-// Walks `text` from the end backward, same as Tasks does internally, to
-// find where the final contiguous block of recognized fields begins.
-// Returns the cut index (length of `text` if there's no Tasks field at
-// the end).
-function findTasksMetadataStart(text: string): number {
-	const isWhitespace = (index: number) => /\s/.test(text[index] ?? "");
+// Tasks also allows tags between and after its fields.
+const TRAILING_TAG_PATTERN = /(?:^|\s)#[^\s!@#$%^&*(),.?":{}|<>]+$/u;
 
-	let end = text.length;
-	while (end > 0 && isWhitespace(end - 1)) end--;
+// Obsidian block id: only works as the very last thing on the line.
+const TRAILING_BLOCK_ID_PATTERN = /\s\^[A-Za-z0-9-]+\s*$/u;
 
-	let cut = true;
-	while (cut) {
-		cut = false;
-		const current = text.slice(0, end);
+// Walks `line` from the end backward, same as Tasks does internally, to
+// find where the final block of fields begins. Returns where the tt-id
+// goes: right before that block, or, with no Tasks field, at the end of
+// the content (before the block id, if any). Tags are walked over but
+// never move that point by themselves.
+function findTasksMetadataStart(line: string): number {
+	const content = line.replace(TRAILING_BLOCK_ID_PATTERN, "").trimEnd();
+	let remaining = content;
+	let start = content.length;
+
+	for (;;) {
+		let match: RegExpExecArray | null = null;
 		for (const pattern of TASKS_TRAILING_FIELD_PATTERNS) {
-			const match = pattern.exec(current);
-			if (match) {
-				end = match.index;
-				while (end > 0 && isWhitespace(end - 1)) end--;
-				cut = true;
-				break;
-			}
+			match = pattern.exec(remaining);
+			if (match) break;
 		}
+		const isField = match !== null;
+		match ??= TRAILING_TAG_PATTERN.exec(remaining);
+		if (!match) return start;
+		remaining = remaining.slice(0, match.index).trimEnd();
+		if (isField) start = remaining.length;
 	}
-	return end;
 }
 
 export function generateTaskId(): string {
@@ -90,17 +114,17 @@ export function extractTaskId(line: string): string | null {
 	return line.match(TASK_ID_REGEX)?.[1] ?? null;
 }
 
-// Inserts (or repositions, if a previous plugin version left it
-// misplaced) the tt-id right before the Tasks metadata block at the end
-// of the line, or at the end if there is none. Idempotent: if `line`
-// already has the tt-id correctly placed, returns an identical line.
+// Inserts the tt-id right before the Tasks metadata block at the end of
+// the line (see findTasksMetadataStart). A tt-id already before that block
+// (and before the block id) is fine where it is: the line is returned
+// identical, even with user text or tags after the tt-id. Otherwise it is
+// moved, keeping the rest of the line's spacing.
 export function appendTaskId(line: string, taskId: string): string {
-	const withoutId = line.replace(TASK_ID_REGEX, "").trimEnd();
-	const boundary = findTasksMetadataStart(withoutId);
-	const before = withoutId.slice(0, boundary).trimEnd();
-	const metadata = withoutId.slice(boundary).trim();
-	const idToken = `[tt-id:: ${taskId}]`;
-	return metadata.length > 0 ? `${before} ${idToken} ${metadata}` : `${before} ${idToken}`;
+	const existing = TASK_ID_WITH_SPACE_REGEX.exec(line);
+	const withoutId = line.replace(TASK_ID_WITH_SPACE_REGEX, "");
+	const start = findTasksMetadataStart(withoutId);
+	if (existing && existing[1] === taskId && existing.index <= start) return line;
+	return `${withoutId.slice(0, start)} [tt-id:: ${taskId}]${withoutId.slice(start)}`;
 }
 
 // Shared entry point for the places that start tracking a task: reuses
