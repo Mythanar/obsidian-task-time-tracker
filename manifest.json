@@ -1,11 +1,11 @@
 {
 	"id": "task-time-tracker",
 	"name": "Task Time Tracker",
-	"version": "0.0.39",
+	"version": "0.0.40",
 	"minAppVersion": "1.7.2",
 	"description": "Track time spent on checkbox tasks (Tasks-plugin compatible), stored locally, with manual CSV export compatible with external platforms' importers.",
 	"author": "Mythanar",
-	"authorUrl": "https://mythanar.com",
+	"authorUrl": "https://github.com/Mythanar",
 	"fundingUrl": "https://ko-fi.com/mythanar",
 	"isDesktopOnly": false
 }

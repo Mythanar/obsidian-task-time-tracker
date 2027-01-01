@@ -4,12 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.0.40] - 2027-01-01
 
 ### Fixed
 
-- The tt-id no longer ends up behind Tasks' data, which made Tasks stop reading it, on lines with a block id (`^id`), fields in Dataview format (`[due:: ]`), tags after the fields, the `📆` `🗓` `⌛` date emojis, or a list after `⛔`. A block id now stays last. "Repair tasks" fixes lines already affected.
-- Lines where the tt-id was already in a good place are no longer rewritten.
+- **Tasks no longer loses your dates, priority or recurrence on tracked tasks.** In some lines the plugin placed the `tt-id` after Tasks' data, and Tasks stopped reading it. This happened with a block ID (`^id`), fields in Dataview format (such as `[due:: ]`), tags after the fields, the `📆` `🗓` `⌛` emojis, emojis with an invisible variation selector, or several IDs after `⛔`.
+- Links to a block (`[[note#^id]]`) now keep working on tracked tasks: the `^id` stays at the end of the line.
+- Lines where the `tt-id` was already well placed are no longer rewritten.
+
+**If you use the Tasks plugin**, run **Settings > Task identifier > Repair tasks** once after updating. It fixes the lines already affected.
 
 ## [0.0.39] - 2026-12-30
 
